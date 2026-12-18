@@ -2724,8 +2724,13 @@ async function testLiveConnection() {
             google_places: 'Google Places (optional upgrade)'
         };
 
-        let html = `<div class="info-item" style="border-left-color: ${data.checks.overpass_main.reachable || data.checks.overpass_mirror.reachable ? 'var(--safe)' : 'var(--danger)'}; margin-bottom: 16px;">
-            <div class="info-value" style="font-weight: 600;">${data.summary}</div>
+        const anyLive = !!(
+            (data.checks.overpass_main && data.checks.overpass_main.reachable)
+            || (data.checks.overpass_mirror && data.checks.overpass_mirror.reachable)
+            || (data.checks.nominatim_geocoding && data.checks.nominatim_geocoding.reachable)
+        );
+        let html = `<div class="info-item" style="border-left-color: ${anyLive ? 'var(--safe)' : 'var(--danger)'}; margin-bottom: 16px;">
+            <div class="info-value" style="font-weight: 600;">${escapeHtml(data.summary)}</div>
         </div>`;
 
         for (const [key, label] of Object.entries(checkLabels)) {
@@ -2738,14 +2743,14 @@ async function testLiveConnection() {
                 : '<span class="badge badge-info" style="margin:0;">Info</span>';
             html += `
                 <div class="info-item" style="margin-bottom: 8px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-                    <div class="info-value"><strong>${label}:</strong> ${check.detail}</div>
+                    <div class="info-value"><strong>${escapeHtml(label)}:</strong> ${escapeHtml(check.detail)}</div>
                     ${badge}
                 </div>
             `;
         }
 
         resultDiv.innerHTML = html;
-        toast(data.checks.overpass_main.reachable || data.checks.overpass_mirror.reachable ? 'Live data should work!' : 'No live source reachable right now', data.checks.overpass_main.reachable || data.checks.overpass_mirror.reachable ? 'success' : 'error');
+        toast(anyLive ? 'Live map data is working!' : 'No live source reachable right now', anyLive ? 'success' : 'error');
     } catch (error) {
         resultDiv.innerHTML = `<div class="info-item" style="border-left-color: var(--danger);"><div class="info-value" style="color: var(--danger);">Could not reach the diagnostics endpoint itself. Is the server running?</div></div>`;
     } finally {

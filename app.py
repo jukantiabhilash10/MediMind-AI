@@ -1465,11 +1465,15 @@ def location_diagnostics():
     else:
         results['google_places'] = {"reachable": None, "detail": "No GOOGLE_MAPS_API_KEY configured - using free OpenStreetMap data instead (this is fine)"}
 
-    any_live_source_working = results['overpass_main']['reachable'] or results['overpass_mirror']['reachable']
+    any_live_source_working = (
+        results['overpass_main']['reachable']
+        or results['overpass_mirror']['reachable']
+        or results['nominatim_geocoding']['reachable']
+    )
 
     return jsonify({
         "success": True,
-        "summary": "Live location data should work on this server" if any_live_source_working else
+        "summary": "Live location data is working on this server (OpenStreetMap)" if any_live_source_working else
                     "This server cannot reach any live map data source right now - pharmacy/hospital search will show sample data until connectivity is restored",
         "checks": results
     })
@@ -2044,19 +2048,92 @@ def get_google_places_nearby(lat, lng, place_type, radius=3000):
         return None
 
 
+def _get_nominatim_places_nearby(lat, lng, amenity_types, radius=3000, limit=6):
+    """Fallback live OpenStreetMap amenity lookup via Nominatim bounded search.
+    Used when Overpass API servers are unreachable or rate-limited (e.g. IPv6
+    routing limits on cloud free tiers)."""
+    deg_delta = max(0.025, min(0.12, (radius / 111000.0) * 1.4))
+    viewbox = f"{lng - deg_delta},{lat + deg_delta},{lng + deg_delta},{lat - deg_delta}"
+    query_terms = []
+    for a in amenity_types:
+        q_term = "doctor" if a == "doctors" else a
+        if q_term not in query_terms:
+            query_terms.append(q_term)
+
+    places = []
+    for term in query_terms[:2]:
+        try:
+            resp = requests.get(
+                "https://nominatim.openstreetmap.org/search",
+                params={
+                    "q": term,
+                    "format": "jsonv2",
+                    "bounded": 1,
+                    "viewbox": viewbox,
+                    "limit": limit * 2,
+                    "addressdetails": 1,
+                    "extratags": 1,
+                },
+                headers={"User-Agent": "MediMind-HealSync-Healthcare-App/1.0"},
+                timeout=7,
+            )
+            resp.raise_for_status()
+            rows = resp.json()
+        except Exception:
+            continue
+
+        for row in rows:
+            try:
+                plat, plng = float(row["lat"]), float(row["lon"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            name = (row.get("name") or "").strip()
+            if not name and row.get("display_name"):
+                name = row["display_name"].split(",")[0].strip()
+            if not name:
+                continue
+
+            dist = haversine_distance(lat, lng, plat, plng)
+            addr = row.get("address") or {}
+            address_parts = [
+                addr.get("house_number", ""),
+                addr.get("road", ""),
+                addr.get("suburb") or addr.get("neighbourhood") or addr.get("city", ""),
+            ]
+            address = ", ".join([p for p in address_parts if p]) or row.get("display_name") or "Address not listed"
+            extratags = row.get("extratags") or {}
+            places.append({
+                "name": name,
+                "distance_km": round(dist, 2),
+                "phone": extratags.get("phone") or extratags.get("contact:phone") or "Not listed",
+                "hours": extratags.get("opening_hours") or "Not listed",
+                "address": address,
+                "type": term.title(),
+            })
+
+    if not places:
+        return None
+
+    seen = set()
+    unique = []
+    for p in sorted(places, key=lambda item: item["distance_km"]):
+        if p["name"] not in seen:
+            seen.add(p["name"])
+            unique.append(p)
+    return unique[:limit] if unique else None
+
+
 def get_osm_places_nearby(lat, lng, amenity_types, radius=3000, limit=6):
-    """Query the free OpenStreetMap Overpass API for nearby amenities (pharmacies,
-    hospitals, clinics). No API key required — this is what powers live results
-    out of the box. Tries the main server, then a public mirror if the main one
-    is busy/rate-limited. Returns None on total failure so the caller can
-    gracefully fall back to sample data."""
+    """Query free OpenStreetMap data for nearby amenities (pharmacies, hospitals,
+    clinics). Tries Overpass first, then falls back to Nominatim bounded search
+    before ever returning None for sample-data fallback."""
     amenity_filter = ''.join([
         f'node["amenity"="{a}"](around:{radius},{lat},{lng});'
         f'way["amenity"="{a}"](around:{radius},{lat},{lng});'
         for a in amenity_types
     ])
     query = f"""
-    [out:json][timeout:10];
+    [out:json][timeout:6];
     (
         {amenity_filter}
     );
@@ -2075,7 +2152,7 @@ def get_osm_places_nearby(lat, lng, amenity_types, radius=3000, limit=6):
                 endpoint,
                 data={"data": query},
                 headers={"User-Agent": "MediMind-HealSync-Healthcare-App/1.0"},
-                timeout=12
+                timeout=6
             )
             resp.raise_for_status()
             elements = resp.json().get('elements', [])
@@ -2084,7 +2161,7 @@ def get_osm_places_nearby(lat, lng, amenity_types, radius=3000, limit=6):
             continue  # try the next endpoint
 
     if elements is None:
-        return None
+        return _get_nominatim_places_nearby(lat, lng, amenity_types, radius=radius, limit=limit)
 
     places = []
     for el in elements:
