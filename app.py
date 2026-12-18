@@ -169,6 +169,8 @@ def find_medicine(query):
     OR generic name. Returns a normalized dict (see _profile_row_to_dict) or
     None if nothing matches. Brand matches are enriched with the linked
     clinical profile when one exists."""
+    if not query or not str(query).strip():
+        return None
     conn = get_db()
     if conn is None:
         return None
@@ -767,7 +769,7 @@ def _term_matches_medicine(term, medicine):
 def check_conflicts():
     """Check for medicine interaction conflicts"""
     data = request.get_json(silent=True) or {}
-    medicines = [m.lower().strip() for m in data.get('medicines', [])]
+    medicines = [m.lower().strip() for m in data.get('medicines', []) if isinstance(m, str) and m.strip()]
     
     if len(medicines) < 2:
         return jsonify({
@@ -864,7 +866,12 @@ def check_conflicts():
 def get_diet_plan():
     """Get AI-based diet recommendations for a condition"""
     data = request.get_json(silent=True) or {}
-    condition = data.get('condition', '').lower().strip()
+    condition = (data.get('condition') or '').lower().strip()
+    if not condition:
+        return jsonify({
+            "success": False,
+            "message": "Please select a health condition"
+        })
     
     # Find matching condition
     diet_plan = None
@@ -890,7 +897,12 @@ def get_diet_plan():
 def condition_medicines():
     """Get medicine suggestions for a health condition"""
     data = request.get_json(silent=True) or {}
-    condition = data.get('condition', '').lower().strip()
+    condition = (data.get('condition') or '').lower().strip()
+    if not condition:
+        return jsonify({
+            "success": False,
+            "message": "Please select a health condition"
+        })
 
     if not DB_AVAILABLE:
         return db_missing_response()

@@ -1727,9 +1727,12 @@ function toast(message, type = 'info') {
 
 // Tab Switching
 function switchTab(tab) {
-    // Update tab buttons
+    // Update tab buttons (handle clicks on child <svg>/<path> elements via closest())
     document.querySelectorAll('.main-tabs .tab').forEach(t => t.classList.remove('active'));
-    event.target.classList.add('active');
+    const clickedBtn = (typeof event !== 'undefined' && event && event.target && event.target.closest)
+        ? event.target.closest('.tab')
+        : Array.from(document.querySelectorAll('.main-tabs .tab')).find(b => b.getAttribute('onclick') === `switchTab('${tab}')`);
+    if (clickedBtn) clickedBtn.classList.add('active');
     
     // Hide all tab contents
     ['medicineTab', 'reminderTab', 'scheduleTab', 'conflictTab', 'dietTab', 'locationTab', 'accountTab'].forEach(id => {
@@ -1756,7 +1759,10 @@ function switchMedicineSubtab(mode) {
 
 function switchLocation(type) {
     document.querySelectorAll('#locationTab .tabs .tab').forEach(t => t.classList.remove('active'));
-    event.target.classList.add('active');
+    const clickedBtn = (typeof event !== 'undefined' && event && event.target && event.target.closest)
+        ? event.target.closest('.tab')
+        : null;
+    if (clickedBtn) clickedBtn.classList.add('active');
     
     if (type === 'pharmacy') {
         document.getElementById('pharmacySection').classList.remove('hidden');
@@ -1865,7 +1871,7 @@ async function analyzeMedicine() {
         } else {
             document.getElementById('medicineResult').innerHTML = `
                 <div class="info-item" style="border-left-color: var(--danger);">
-                    <div class="info-value" style="color: var(--danger);">${data.message}</div>
+                    <div class="info-value" style="color: var(--danger);">${escapeHtml(data.message)}</div>
                 </div>
             `;
             document.getElementById('medicineResult').classList.add('active');
@@ -2196,6 +2202,8 @@ function switchTabProgrammatic(tab) {
         document.getElementById(id).classList.add('hidden');
     });
     document.getElementById(tab + 'Tab').classList.remove('hidden');
+    if (tab === 'schedule') renderSchedule();
+    if (tab === 'account') renderAccount();
 }
 
 function toggleTaken(id, checked) {
@@ -2251,14 +2259,15 @@ function renderSchedule() {
     items.forEach(item => {
         const dt = parseReminderDateTime(item);
         const overdue = !item.taken && dt < now;
+        const safeId = escapeHtml(item.id).replace(/'/g, "\\'");
         html += `
             <div class="schedule-item ${item.taken ? 'taken' : ''} ${overdue ? 'overdue' : ''}">
-                <input type="checkbox" class="schedule-checkbox" ${item.taken ? 'checked' : ''} onchange="toggleTaken('${item.id}', this.checked)">
+                <input type="checkbox" class="schedule-checkbox" ${item.taken ? 'checked' : ''} onchange="toggleTaken('${safeId}', this.checked)">
                 <div class="schedule-details">
-                    <div class="schedule-medicine">${item.medicine} ${item.taken ? '<span class="badge badge-success" style="margin-left:6px;">Taken</span>' : overdue ? '<span class="badge badge-danger" style="margin-left:6px;">Overdue</span>' : ''}</div>
-                    <div class="schedule-time">${item.datetime_display} · ${item.instruction}</div>
+                    <div class="schedule-medicine">${escapeHtml(item.medicine)} ${item.taken ? '<span class="badge badge-success" style="margin-left:6px;">Taken</span>' : overdue ? '<span class="badge badge-danger" style="margin-left:6px;">Overdue</span>' : ''}</div>
+                    <div class="schedule-time">${escapeHtml(item.datetime_display)} · ${escapeHtml(item.instruction)}</div>
                 </div>
-                <button class="btn-outline" style="padding: 6px 12px; font-size: 12px;" onclick="removeScheduleItem('${item.id}')">✕</button>
+                <button class="btn-outline" style="padding: 6px 12px; font-size: 12px;" onclick="removeScheduleItem('${safeId}')">✕</button>
             </div>
         `;
     });
@@ -2360,7 +2369,7 @@ async function checkConflicts() {
                 <div class="info-item">
                     <div class="info-label">Medicines Checked</div>
                     <div class="info-value">
-                        ${data.medicines_checked.map(m => `<span class="badge badge-info">${m}</span>`).join('')}
+                        ${data.medicines_checked.map(m => `<span class="badge badge-info">${escapeHtml(m)}</span>`).join('')}
                     </div>
                 </div>
             `;
@@ -2371,11 +2380,11 @@ async function checkConflicts() {
                     html += `
                         <div class="conflict-item">
                             <div class="conflict-header">
-                                <span class="conflict-severity severity-${c.severity.toLowerCase()}">${c.severity} Risk</span>
-                                <strong>${c.medicine1} + ${c.medicine2}</strong>
+                                <span class="conflict-severity severity-${escapeHtml(c.severity.toLowerCase())}">${escapeHtml(c.severity)} Risk</span>
+                                <strong>${escapeHtml(c.medicine1)} + ${escapeHtml(c.medicine2)}</strong>
                             </div>
-                            <div style="margin-bottom: 8px;">${c.warning}</div>
-                            <div style="font-size: 13px; color: var(--ink-soft);">${c.recommendation}</div>
+                            <div style="margin-bottom: 8px;">${escapeHtml(c.warning)}</div>
+                            <div style="font-size: 13px; color: var(--ink-soft);">${escapeHtml(c.recommendation)}</div>
                         </div>
                     `;
                 });
@@ -2384,27 +2393,36 @@ async function checkConflicts() {
             if (data.safe_combinations.length > 0) {
                 html += `<h3 style="margin: 20px 0 12px; color: var(--safe); display:flex; align-items:center; gap:7px; font-family: var(--font-display);">${ICONS.check}Safe Combinations</h3>`;
                 data.safe_combinations.forEach(combo => {
-                    html += `<div class="safe-item">${ICONS.check}${combo}</div>`;
+                    html += `<div class="safe-item">${ICONS.check}${escapeHtml(combo)}</div>`;
                 });
             }
             
             if (data.warnings.length > 0) {
                 html += `<h3 style="margin: 20px 0 12px; color: var(--warn); display:flex; align-items:center; gap:7px; font-family: var(--font-display);">${ICONS.shield}General Warnings</h3>`;
                 data.warnings.forEach(w => {
-                    html += `<div class="info-item" style="border-left-color: var(--warn);"><div class="info-value">${w}</div></div>`;
+                    html += `<div class="info-item" style="border-left-color: var(--warn);"><div class="info-value">${escapeHtml(w)}</div></div>`;
                 });
             }
             
             html += `
                 <div class="info-item" style="background: var(--primary-tint); border-left-color: var(--primary); margin-top: 16px;">
                     <div class="info-value" style="color: var(--primary);">
-                        <strong>Recommendation:</strong> ${data.recommendation}
+                        <strong>Recommendation:</strong> ${escapeHtml(data.recommendation)}
                     </div>
                 </div>
             `;
             
             document.getElementById('conflictResult').innerHTML = html;
             document.getElementById('conflictResult').classList.add('active');
+        } else {
+            const msg = data.message || 'Could not check conflicts';
+            document.getElementById('conflictResult').innerHTML = `
+                <div class="info-item" style="border-left-color: var(--danger);">
+                    <div class="info-value" style="color: var(--danger);">${escapeHtml(msg)}</div>
+                </div>
+            `;
+            document.getElementById('conflictResult').classList.add('active');
+            toast(msg, 'error');
         }
     } catch (error) {
         toast('Error checking conflicts. Please try again.', 'error');
@@ -2790,7 +2808,7 @@ async function sendMessage() {
             if (data.suggestions && data.suggestions.length > 0) {
                 aiMessage += `
                     <div class="message-suggestions">
-                        ${data.suggestions.map(s => `<button class="suggestion-btn" onclick="document.getElementById('chatInput').value='${escapeHtml(s).replace(/'/g, "\\'")}'; sendMessage();">${escapeHtml(s)}</button>`).join('')}
+                        ${data.suggestions.map(s => `<button class="suggestion-btn" onclick="handleChatSuggestion('${escapeHtml(s).replace(/'/g, "\\'")}')">${escapeHtml(s)}</button>`).join('')}
                     </div>
                 `;
             }
@@ -2960,6 +2978,7 @@ async function submitAuth(ev) {
         } else if (authMode === 'recovery') {
             const { error } = await sb.auth.updateUser({ password });
             if (error) throw error;
+            authMode = 'signin';
             closeAuthModal();
             toast('Password updated', 'success');
         } else {
@@ -3198,6 +3217,27 @@ async function clearScanHistory() {
 }
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAuthModal(); });
+
+(function initLocationInputs() {
+    ['pharmacyLocationInput', 'hospitalLocationInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', () => {
+            delete el.dataset.lat;
+            delete el.dataset.lng;
+        });
+    });
+})();
+
+function handleChatSuggestion(text) {
+    const low = (text || '').toLowerCase();
+    if (low === 'open conflicts tab' || low === 'open the conflicts tab') { switchTabProgrammatic('conflict'); return; }
+    if (low === 'open find nearby' || low === 'find nearby emergency hospital') { switchTabProgrammatic('location'); return; }
+    if (low === 'open diet plan tab') { switchTabProgrammatic('diet'); return; }
+    if (low === 'open reminders tab') { switchTabProgrammatic('reminder'); return; }
+    document.getElementById('chatInput').value = text;
+    sendMessage();
+}
 
 (function initScanDropzone() {
     const dz = document.querySelector('#medicineScanPanel .scan-dropzone');
