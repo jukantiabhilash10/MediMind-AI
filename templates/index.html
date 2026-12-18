@@ -21,20 +21,20 @@
     --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
 
     /* Paper + ink */
-    --paper: #F5F6F1;
+    --paper: #F3F6F4;
     --paper-raised: #FFFFFF;
-    --paper-sunken: #EEF0EA;
-    --ink: #16211C;
-    --ink-soft: #52645A;
-    --ink-faint: #8A9A8F;
-    --line: #DDE3D9;
-    --line-strong: #C4CDC1;
+    --paper-sunken: #EEF2EF;
+    --ink: #13201B;
+    --ink-soft: #4B5F55;
+    --ink-faint: #7F9187;
+    --line: #DAE2DC;
+    --line-strong: #C0CCC4;
 
-    /* Brand: deep apothecary teal + amber accent */
-    --primary: #0F5C4C;
-    --primary-dark: #0A4438;
-    --primary-tint: #E3EFEA;
-    --primary-tint-strong: #CBE0D6;
+    /* Brand: deep apothecary teal + warm clinical emerald + amber */
+    --primary: #0D5C4B;
+    --primary-dark: #073D31;
+    --primary-tint: #E2F0EB;
+    --primary-tint-strong: #C5DFD5;
 
     --accent: #B8722C;
     --accent-dark: #955C22;
@@ -68,13 +68,10 @@ body {
     padding: 24px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
-}
-
-/* Subtle paper texture via layered radial gradients, not a loud hero gradient */
-body {
     background-image:
-        radial-gradient(circle at 15% 8%, rgba(15, 92, 76, 0.05), transparent 40%),
-        radial-gradient(circle at 85% 92%, rgba(184, 114, 44, 0.05), transparent 40%);
+        radial-gradient(circle at 12% 6%, rgba(13, 92, 75, 0.08), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.06), transparent 34%),
+        radial-gradient(circle at 85% 92%, rgba(184, 114, 44, 0.06), transparent 40%);
     background-attachment: fixed;
 }
 
@@ -99,10 +96,11 @@ body {
 
 /* ==================== Header / Masthead ==================== */
 .header {
-    background: linear-gradient(180deg, #FFFFFF 0%, #F8FBF9 100%);
-    padding: 22px 32px;
-    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, #FFFFFF 0%, #F5FAF7 100%);
+    padding: 22px 30px;
+    border-radius: 18px;
     border: 1px solid var(--line);
+    border-top: 4px solid var(--primary);
     box-shadow: var(--shadow-md);
     margin-bottom: 20px;
     display: flex;
@@ -114,15 +112,33 @@ body {
 }
 
 .header::before {
-    content: "";
-    position: absolute;
-    left: 32px;
-    right: 32px;
-    bottom: 0;
-    height: 3px;
-    background: repeating-linear-gradient(90deg, var(--primary) 0 6px, transparent 6px 12px);
-    opacity: 0.35;
-    border-radius: 2px;
+    display: none;
+}
+
+.platform-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.platform-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: var(--paper-sunken);
+    border: 1px solid var(--line);
+    padding: 3px 9px;
+    border-radius: 20px;
+}
+
+.platform-pill .icon {
+    width: 12px;
+    height: 12px;
+    color: var(--primary);
 }
 
 .logo {
@@ -483,27 +499,88 @@ body {
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* Medicine result card — styled like a prescription label */
+/* Medicine result card — styled like a modern clinical Rx header */
 .medicine-card {
-    background: var(--primary);
-    background-image: linear-gradient(135deg, var(--primary), var(--primary-dark));
-    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, #0D5C4B 0%, #073B2F 100%);
+    border-radius: 14px;
     padding: 22px 24px;
     color: #fff;
     margin-bottom: 18px;
     position: relative;
     overflow: hidden;
+    box-shadow: 0 8px 24px rgba(13, 92, 75, 0.22);
 }
 
 .medicine-card::after {
     content: "℞";
     position: absolute;
     right: 18px;
-    top: 8px;
+    top: 4px;
     font-family: var(--font-display);
-    font-size: 64px;
-    opacity: 0.12;
+    font-size: 72px;
+    opacity: 0.1;
     line-height: 1;
+}
+
+.med-hero-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.med-hero-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #FFFFFF;
+}
+
+.med-hero-icon .icon {
+    width: 26px;
+    height: 26px;
+}
+
+.med-icon-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--primary-tint);
+    color: var(--primary);
+    border: 1px solid var(--primary-tint-strong);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.med-icon-badge .icon {
+    width: 16px;
+    height: 16px;
+}
+
+.medicine-card .badge {
+    background: rgba(255, 255, 255, 0.15);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.medicine-card .badge-success {
+    background: rgba(46, 204, 113, 0.22);
+    color: #E8FFF0;
+    border-color: rgba(134, 239, 172, 0.35);
+}
+
+.medicine-card .badge-warning {
+    background: rgba(251, 191, 36, 0.22);
+    color: #FEF3C7;
+    border-color: rgba(252, 211, 77, 0.38);
 }
 
 .medicine-name {
@@ -548,16 +625,25 @@ body {
 }
 
 .quick-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     background: var(--paper-sunken);
     border: 1px solid var(--line);
     color: var(--ink-soft);
-    padding: 4px 10px;
+    padding: 5px 11px;
     border-radius: 20px;
     font-family: var(--font-body);
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s;
+}
+
+.quick-pill .icon {
+    width: 13px;
+    height: 13px;
+    color: var(--primary);
 }
 
 .quick-pill:hover {
@@ -1329,13 +1415,18 @@ body {
             <div>
                 <h1>MediMind</h1>
                 <span>by HealSync Technologies — AI medicine guidance, reminders &amp; daily health support in one platform</span>
+                <div class="platform-pills">
+                    <span class="platform-pill"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/></svg>India &amp; Egypt Formulary</span>
+                    <span class="platform-pill"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2M20 8V6a2 2 0 0 0-2-2h-2M20 16v2a2 2 0 0 1-2 2h-2"/><circle cx="12" cy="12" r="3"/></svg>Rx OCR Scanner</span>
+                    <span class="platform-pill"><svg class="icon" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg>Conflict Guard</span>
+                </div>
             </div>
         </div>
         <div class="header-meta">
             <div id="authArea" class="auth-area hidden"></div>
             <div class="status-chip">
                 <span class="status-dot"></span>
-                Live Product Demo
+                279,000+ Medicines · Active
             </div>
             <div class="header-tagline">MEDICINE · REMINDERS · DIET · SAFETY · LOCATION</div>
         </div>
@@ -1371,11 +1462,11 @@ body {
                         </div>
                         <div class="quick-pills">
                             <span class="quick-pills-label">Try:</span>
-                            <button type="button" class="quick-pill" onclick="quickSearchMedicine('Dolo 650')">Dolo 650</button>
-                            <button type="button" class="quick-pill" onclick="quickSearchMedicine('Augmentin 625')">Augmentin 625</button>
-                            <button type="button" class="quick-pill" onclick="quickSearchMedicine('Metformin')">Metformin</button>
-                            <button type="button" class="quick-pill" onclick="quickSearchMedicine('Cetirizine')">Cetirizine</button>
-                            <button type="button" class="quick-pill" onclick="quickSearchMedicine('بانادول')">بانادول (Egypt)</button>
+                            <button type="button" class="quick-pill" onclick="quickSearchMedicine('Dolo 650')"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.5 12h7"/></svg>Dolo 650</button>
+                            <button type="button" class="quick-pill" onclick="quickSearchMedicine('Augmentin 625')"><svg class="icon" viewBox="0 0 24 24"><path d="M10.5 20.5 3.5 13.5a5 5 0 1 1 7-7l7 7a5 5 0 1 1-7 7Z"/><path d="M8.5 8.5 15.5 15.5"/></svg>Augmentin 625</button>
+                            <button type="button" class="quick-pill" onclick="quickSearchMedicine('Metformin')"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.5 12h7"/></svg>Metformin</button>
+                            <button type="button" class="quick-pill" onclick="quickSearchMedicine('Cetirizine')"><svg class="icon" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="6"/><path d="M6 12h12"/></svg>Cetirizine</button>
+                            <button type="button" class="quick-pill" onclick="quickSearchMedicine('بانادول')"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.5 12h7"/></svg>بانادول (Egypt)</button>
                         </div>
                         <button class="btn btn-primary" onclick="analyzeMedicine()">
                             <span id="analyzeBtnText">Analyze Medicine</span>
@@ -1706,7 +1797,27 @@ const ICONS = {
     bell: '<svg class="icon" viewBox="0 0 24 24"><path d="M10 21a2 2 0 0 0 4 0M6 8a6 6 0 1 1 12 0c0 4 1.5 6 2 6.5H4C4.5 14 6 12 6 8Z"/></svg>',
     trash: '<svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/></svg>',
     plus: '<svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+    tablet: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M7.5 12h9"/></svg>',
+    capsule: '<svg class="icon" viewBox="0 0 24 24"><path d="M10.5 20.5 3.5 13.5a5 5 0 1 1 7-7l7 7a5 5 0 1 1-7 7Z"/><path d="M8.5 8.5 15.5 15.5"/></svg>',
+    syrup: '<svg class="icon" viewBox="0 0 24 24"><path d="M9 3h6M10 3v3l-3 3v10a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9l-3-3V3"/><path d="M12 12v4M10 14h4"/></svg>',
+    drops: '<svg class="icon" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 10.5a6 6 0 1 1-12 0C6 9.5 12 3 12 3Z"/></svg>',
+    injection: '<svg class="icon" viewBox="0 0 24 24"><path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5M9 11l4 4M5 19l-3 3"/></svg>',
+    inhaler: '<svg class="icon" viewBox="0 0 24 24"><path d="M9 3h6v9l3 3v4a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-3l3-3V3Z"/><path d="M9 7h6"/></svg>',
+    cream: '<svg class="icon" viewBox="0 0 24 24"><path d="m5 15 9-9 4 4-9 9H5v-4Z"/><path d="M15 5 18 2l4 4-3 3"/></svg>',
 };
+
+function getMedicineIcon(med) {
+    const info = typeof med === 'string'
+        ? med.toLowerCase()
+        : `${med && med.name || ''} ${med && med.pack_or_route || ''} ${med && med.category || ''} ${med && med.generic_name || ''}`.toLowerCase();
+    if (/syrup|syp|liquid|solution|suspension|ors|electrolyte/.test(info)) return ICONS.syrup;
+    if (/drop|drops|eye|ear/.test(info)) return ICONS.drops;
+    if (/inj|injection|vial|ampoule|infusion/.test(info)) return ICONS.injection;
+    if (/inhaler|resp|salbutamol|asthma|broncho/.test(info)) return ICONS.inhaler;
+    if (/cream|ointment|gel|lotion|topical/.test(info)) return ICONS.cream;
+    if (/cap|capsule|omeprazole|pantoprazole|amoxicillin/.test(info)) return ICONS.capsule;
+    return ICONS.tablet;
+}
 
 // Set today's date as default
 document.getElementById('reminderStartDate').value = new Date().toISOString().split('T')[0];
@@ -1777,15 +1888,21 @@ function switchLocation(type) {
 function renderMedicineCard(med) {
     const conditions = Array.isArray(med.conditions) ? med.conditions : [];
     const conflicts = Array.isArray(med.conflicts_with) ? med.conflicts_with : [];
+    const medIcon = getMedicineIcon(med);
     return `
         <div class="medicine-card">
-            <div class="medicine-name">${escapeHtml(med.name)}</div>
-            <div class="medicine-generic">${escapeHtml(med.generic_name)}</div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <span class="badge badge-info">${escapeHtml(med.category)}</span>
-                ${med.prescription_required ? '<span class="badge badge-warning">Prescription Required</span>' : '<span class="badge badge-success">OTC Available</span>'}
-                ${med.verified ? '<span class="badge badge-success">Verified Clinical Profile</span>' : '<span class="badge badge-warning">Limited Clinical Data</span>'}
-                ${med.market ? `<span class="badge badge-info">${escapeHtml(med.market)}</span>` : ''}
+            <div class="med-hero-row">
+                <div class="med-hero-icon" aria-hidden="true">${medIcon}</div>
+                <div style="flex:1; min-width:0;">
+                    <div class="medicine-name">${escapeHtml(med.name)}</div>
+                    <div class="medicine-generic">${escapeHtml(med.generic_name)}</div>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                        <span class="badge badge-info">${escapeHtml(med.category)}</span>
+                        ${med.prescription_required ? '<span class="badge badge-warning">Prescription Required</span>' : '<span class="badge badge-success">OTC Available</span>'}
+                        ${med.verified ? '<span class="badge badge-success">Verified Clinical Profile</span>' : '<span class="badge badge-warning">Limited Clinical Data</span>'}
+                        ${med.market ? `<span class="badge badge-info">${escapeHtml(med.market)}</span>` : ''}
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -1936,6 +2053,7 @@ function renderScanCandidates(data) {
             <div class="scan-candidate-card ${statusClass}" id="scanCand_${idx}">
                 <div style="flex:1; min-width: 200px;">
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <span class="med-icon-badge" aria-hidden="true">${getMedicineIcon(med)}</span>
                         <strong style="font-size:14.5px; color:var(--ink);">${escapeHtml(med.name || cand.matched_from_text)}</strong>
                         <span class="confidence-badge confidence-${escapeHtml(conf)}">${escapeHtml(confText)}</span>
                         ${med.verified ? '<span class="badge badge-success" style="margin:0; padding:3px 8px; font-size:11px;">Verified profile</span>' : '<span class="badge badge-warning" style="margin:0; padding:3px 8px; font-size:11px;">Limited clinical data</span>'}
@@ -2263,6 +2381,7 @@ function renderSchedule() {
         html += `
             <div class="schedule-item ${item.taken ? 'taken' : ''} ${overdue ? 'overdue' : ''}">
                 <input type="checkbox" class="schedule-checkbox" ${item.taken ? 'checked' : ''} onchange="toggleTaken('${safeId}', this.checked)">
+                <span class="med-icon-badge" aria-hidden="true">${getMedicineIcon(item.medicine)}</span>
                 <div class="schedule-details">
                     <div class="schedule-medicine">${escapeHtml(item.medicine)} ${item.taken ? '<span class="badge badge-success" style="margin-left:6px;">Taken</span>' : overdue ? '<span class="badge badge-danger" style="margin-left:6px;">Overdue</span>' : ''}</div>
                     <div class="schedule-time">${escapeHtml(item.datetime_display)} · ${escapeHtml(item.instruction)}</div>
@@ -2489,8 +2608,8 @@ async function getDietPlan() {
                         <div class="info-grid">
                             ${medsData.medicines.map(m => `
                                 <div class="info-item">
-                                    <div class="info-label">${m.name}${m.prescription_required ? ' <span class="badge badge-warning" style="margin-left:4px;">Rx</span>' : ''}</div>
-                                    <div class="info-value">${m.dosage}</div>
+                                    <div class="info-label">${getMedicineIcon(m)}${escapeHtml(m.name)}${m.prescription_required ? ' <span class="badge badge-warning" style="margin-left:4px;">Rx</span>' : ''}</div>
+                                    <div class="info-value">${escapeHtml(m.dosage)}</div>
                                 </div>
                             `).join('')}
                         </div>
@@ -2796,9 +2915,12 @@ async function sendMessage() {
                 aiMessage += `<div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">`;
                 data.medicines.forEach(m => {
                     aiMessage += `
-                        <div style="background: var(--paper-sunken); border-radius: 8px; padding: 10px 12px; border-left: 3px solid var(--primary);">
-                            <div style="font-weight:600; color: var(--ink); font-size: 13px;">${escapeHtml(m.name)}</div>
-                            <div style="font-size: 12px; color: var(--ink-soft); margin-top: 2px;">${escapeHtml(m.dosage)}</div>
+                        <div style="background: var(--paper-sunken); border-radius: 10px; padding: 10px 12px; border-left: 3px solid var(--primary); display:flex; align-items:flex-start; gap:10px;">
+                            <span class="med-icon-badge" style="width:28px; height:28px; margin-top:2px;" aria-hidden="true">${getMedicineIcon(m)}</span>
+                            <div style="flex:1; min-width:0;">
+                                <div style="font-weight:700; color: var(--ink); font-size: 13px;">${escapeHtml(m.name)}</div>
+                                <div style="font-size: 12px; color: var(--ink-soft); margin-top: 2px;">${escapeHtml(m.dosage)}</div>
+                            </div>
                         </div>
                     `;
                 });
