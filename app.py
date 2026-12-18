@@ -1301,13 +1301,15 @@ def nearby_pharmacies():
                     'distance': f"{round(distance, 2)} km",
                     'phone': place.get('formatted_phone_number', 'Not listed'),
                     'hours': 'Open Now' if place.get('opening_hours', {}).get('open_now') else 'Hours vary',
-                    'address': place.get('vicinity', 'Not listed')
+                    'address': place.get('vicinity', 'Not listed'),
+                    'lat': loc.get('lat'),
+                    'lng': loc.get('lng'),
                 })
             return jsonify({
                 "success": True,
                 "pharmacies": pharmacies,
                 "medicine": medicine,
-                "message": f"Found {len(pharmacies)} pharmacies near you.",
+                "message": f"Found {len(pharmacies)} exact pharmacies near your location.",
                 "source": "Google Places (Live)"
             })
 
@@ -1319,23 +1321,33 @@ def nearby_pharmacies():
                 'distance': f"{p['distance_km']} km",
                 'phone': p['phone'],
                 'hours': p['hours'],
-                'address': p['address']
+                'address': p['address'],
+                'lat': p.get('lat'),
+                'lng': p.get('lng'),
             } for p in osm_places]
             return jsonify({
                 "success": True,
                 "pharmacies": pharmacies,
                 "medicine": medicine,
-                "message": f"Found {len(pharmacies)} pharmacies within 3km using live map data.",
+                "message": f"Found {len(pharmacies)} exact pharmacies near your location using live map data.",
                 "source": "OpenStreetMap (Live)"
             })
 
-    # Tier 3: curated sample data (used only if location is unavailable or the live lookup found nothing)
+        return jsonify({
+            "success": False,
+            "pharmacies": [],
+            "medicine": medicine,
+            "message": "No pharmacies found near those exact coordinates right now, or the live map service is temporarily busy. Try entering a nearby area or city name.",
+            "source": "OpenStreetMap (Live)"
+        })
+
     return jsonify({
-        "success": True,
-        "pharmacies": MOCK_PHARMACIES,
+        "success": False,
+        "location_required": True,
+        "pharmacies": [],
         "medicine": medicine,
-        "message": f"Showing sample pharmacies. Enable location access for live results near you.",
-        "source": "Sample Data"
+        "message": "Exact location is required. Click 'Use My Location' (allow GPS) or type your city/area above.",
+        "source": "Location Required"
     })
 
 @app.route('/api/nearby-hospitals', methods=['POST'])
@@ -1372,7 +1384,9 @@ def nearby_hospitals():
                     'distance': f"{round(distance, 2)} km",
                     'phone': place.get('formatted_phone_number', 'Not listed'),
                     'type': place_type.title(),
-                    'emergency': is_emergency
+                    'emergency': is_emergency,
+                    'lat': loc.get('lat'),
+                    'lng': loc.get('lng'),
                 })
             message = "⚠️ EMERGENCY: Visit nearest hospital immediately or call ambulance" if is_emergency else "Nearby healthcare facilities for consultation"
             return jsonify({
@@ -1389,7 +1403,10 @@ def nearby_hospitals():
                 'distance': f"{p['distance_km']} km",
                 'phone': p['phone'],
                 'type': p['type'] or 'Healthcare Facility',
-                'emergency': is_emergency
+                'emergency': is_emergency,
+                'address': p.get('address'),
+                'lat': p.get('lat'),
+                'lng': p.get('lng'),
             } for p in osm_places]
             message = "⚠️ EMERGENCY: Visit nearest hospital immediately or call ambulance" if is_emergency else "Nearby healthcare facilities found using live map data"
             return jsonify({
@@ -1397,17 +1414,23 @@ def nearby_hospitals():
                 "message": message, "source": "OpenStreetMap (Live)"
             })
 
-    # Tier 3: curated sample data
-    hospitals = [h for h in MOCK_HOSPITALS if h['emergency']] if is_emergency else MOCK_HOSPITALS
-    message = ("⚠️ EMERGENCY: Visit nearest hospital immediately or call ambulance (sample data — enable location for live results)"
-               if is_emergency else "Showing sample healthcare facilities. Enable location access for live results near you.")
+        return jsonify({
+            "success": False,
+            "hospitals": [],
+            "is_emergency": is_emergency,
+            "message": ("⚠️ EMERGENCY: Call 112 / local emergency services immediately. No hospitals returned near those exact coordinates right now."
+                        if is_emergency else "No hospitals or clinics found near those exact coordinates right now. Try entering a nearby area or city name."),
+            "source": "OpenStreetMap (Live)"
+        })
 
     return jsonify({
-        "success": True,
-        "hospitals": hospitals,
+        "success": False,
+        "location_required": True,
+        "hospitals": [],
         "is_emergency": is_emergency,
-        "message": message,
-        "source": "Sample Data"
+        "message": ("⚠️ EMERGENCY: Call 112 / local emergency services immediately, or click 'Use My Location' / enter your city to locate nearby hospitals."
+                    if is_emergency else "Exact location is required. Click 'Use My Location' (allow GPS) or type your city/area above."),
+        "source": "Location Required"
     })
 
 @app.route('/api/location-diagnostics', methods=['GET'])
@@ -2050,10 +2073,8 @@ def get_google_places_nearby(lat, lng, place_type, radius=3000):
 
 def _get_nominatim_places_nearby(lat, lng, amenity_types, radius=3000, limit=6):
     """Fallback live OpenStreetMap amenity lookup via Nominatim bounded search.
-    Used when Overpass API servers are unreachable or rate-limited (e.g. IPv6
-    routing limits on cloud free tiers)."""
-    deg_delta = max(0.025, min(0.12, (radius / 111000.0) * 1.4))
-    viewbox = f"{lng - deg_delta},{lat + deg_delta},{lng + deg_delta},{lat - deg_delta}"
+    Used when Overpass API servers are unreachable or rate-limited. Filters out
+    street-only hits and widens search up to ~10km if needed."""
     query_terms = []
     for a in amenity_types:
         q_term = "doctor" if a == "doctors" else a
@@ -2061,55 +2082,64 @@ def _get_nominatim_places_nearby(lat, lng, amenity_types, radius=3000, limit=6):
             query_terms.append(q_term)
 
     places = []
-    for term in query_terms[:2]:
-        try:
-            resp = requests.get(
-                "https://nominatim.openstreetmap.org/search",
-                params={
-                    "q": term,
-                    "format": "jsonv2",
-                    "bounded": 1,
-                    "viewbox": viewbox,
-                    "limit": limit * 2,
-                    "addressdetails": 1,
-                    "extratags": 1,
-                },
-                headers={"User-Agent": "MediMind-HealSync-Healthcare-App/1.0"},
-                timeout=7,
-            )
-            resp.raise_for_status()
-            rows = resp.json()
-        except Exception:
-            continue
-
-        for row in rows:
+    for search_radius in (radius, max(radius, 10000)):
+        deg_delta = max(0.025, min(0.14, (search_radius / 111000.0) * 1.4))
+        viewbox = f"{lng - deg_delta},{lat + deg_delta},{lng + deg_delta},{lat - deg_delta}"
+        for term in query_terms[:2]:
             try:
-                plat, plng = float(row["lat"]), float(row["lon"])
-            except (KeyError, TypeError, ValueError):
-                continue
-            name = (row.get("name") or "").strip()
-            if not name and row.get("display_name"):
-                name = row["display_name"].split(",")[0].strip()
-            if not name:
+                resp = requests.get(
+                    "https://nominatim.openstreetmap.org/search",
+                    params={
+                        "q": term,
+                        "format": "jsonv2",
+                        "bounded": 1,
+                        "viewbox": viewbox,
+                        "limit": limit * 3,
+                        "addressdetails": 1,
+                        "extratags": 1,
+                    },
+                    headers={"User-Agent": "MediMind-HealSync-Healthcare-App/1.0"},
+                    timeout=7,
+                )
+                resp.raise_for_status()
+                rows = resp.json()
+            except Exception:
                 continue
 
-            dist = haversine_distance(lat, lng, plat, plng)
-            addr = row.get("address") or {}
-            address_parts = [
-                addr.get("house_number", ""),
-                addr.get("road", ""),
-                addr.get("suburb") or addr.get("neighbourhood") or addr.get("city", ""),
-            ]
-            address = ", ".join([p for p in address_parts if p]) or row.get("display_name") or "Address not listed"
-            extratags = row.get("extratags") or {}
-            places.append({
-                "name": name,
-                "distance_km": round(dist, 2),
-                "phone": extratags.get("phone") or extratags.get("contact:phone") or "Not listed",
-                "hours": extratags.get("opening_hours") or "Not listed",
-                "address": address,
-                "type": term.title(),
-            })
+            for row in rows:
+                if row.get("class") == "highway":
+                    continue  # skip plain street names like 'Jamia Masjid Road'
+                try:
+                    plat, plng = float(row["lat"]), float(row["lon"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                name = (row.get("name") or "").strip()
+                if not name and row.get("display_name"):
+                    name = row["display_name"].split(",")[0].strip()
+                if not name:
+                    continue
+
+                dist = haversine_distance(lat, lng, plat, plng)
+                addr = row.get("address") or {}
+                address_parts = [
+                    addr.get("house_number", ""),
+                    addr.get("road", ""),
+                    addr.get("suburb") or addr.get("neighbourhood") or addr.get("city", ""),
+                ]
+                address = ", ".join([p for p in address_parts if p]) or row.get("display_name") or "Address not listed"
+                extratags = row.get("extratags") or {}
+                places.append({
+                    "name": name,
+                    "distance_km": round(dist, 2),
+                    "phone": extratags.get("phone") or extratags.get("contact:phone") or "Not listed",
+                    "hours": extratags.get("opening_hours") or "Not listed",
+                    "address": address,
+                    "type": term.title(),
+                    "lat": plat,
+                    "lng": plng,
+                })
+        if places:
+            break
 
     if not places:
         return None
@@ -2193,6 +2223,8 @@ def get_osm_places_nearby(lat, lng, amenity_types, radius=3000, limit=6):
             "hours": tags.get('opening_hours', 'Not listed'),
             "address": address,
             "type": (tags.get('healthcare') or tags.get('amenity') or '').replace('_', ' ').title(),
+            "lat": plat,
+            "lng": plng,
         })
 
     if not places:

@@ -2674,9 +2674,8 @@ function useGpsFor(type) {
     );
 }
 
-// Resolves either GPS coords (if "Use My Location" was clicked) or a typed place name
-// (via free geocoding) into {lat, lng}. Returns null if neither is available, in which
-// case the backend falls back to curated sample data.
+// Resolves GPS coords (from "Use My Location" or auto-prompting GPS if empty)
+// or a typed place name (via free geocoding) into {lat, lng}.
 async function resolveLocation(inputId) {
     const input = document.getElementById(inputId);
 
@@ -2685,7 +2684,22 @@ async function resolveLocation(inputId) {
     }
 
     const query = input.value.trim();
-    if (!query) return null;
+    if (!query) {
+        if (navigator.geolocation) {
+            try {
+                const pos = await new Promise((resolve, reject) => {
+                    navigator.geolocation.getCurrentPosition(resolve, reject, {timeout: 8000, enableHighAccuracy: true});
+                });
+                input.value = 'Using your current location';
+                input.dataset.lat = pos.coords.latitude;
+                input.dataset.lng = pos.coords.longitude;
+                return {lat: pos.coords.latitude, lng: pos.coords.longitude};
+            } catch (e) {
+                return null;
+            }
+        }
+        return null;
+    }
 
     try {
         const resp = await fetch('/api/geocode', {
@@ -2761,7 +2775,8 @@ async function testLiveConnection() {
 
 function sourceBadgeHtml(source) {
     const isLive = !!(source && source.includes('Live'));
-    return `<div class="source-badge ${isLive ? 'source-live' : 'source-demo'}"><span class="source-dot"></span>${isLive ? 'Live results' : 'Sample data'} — ${source}</div>`;
+    const label = isLive ? 'Live exact results' : escapeHtml(source || 'Location required');
+    return `<div class="source-badge ${isLive ? 'source-live' : 'source-demo'}"><span class="source-dot"></span>${label}${isLive ? ' — ' + escapeHtml(source) : ''}</div>`;
 }
 
 // Find Pharmacies
@@ -2773,7 +2788,7 @@ async function findPharmacies() {
 
     btnText.classList.add('hidden');
     loader.classList.remove('hidden');
-    resultDiv.innerHTML = '<div style="text-align:center;padding:40px"><div class="loading" style="margin:0 auto 20px"></div><div>Finding pharmacies near you...</div></div>';
+    resultDiv.innerHTML = '<div style="text-align:center;padding:40px"><div class="loading" style="margin:0 auto 20px"></div><div>Finding exact pharmacies near you...</div></div>';
     resultDiv.classList.add('active');
 
     try {
@@ -2789,19 +2804,23 @@ async function findPharmacies() {
         const data = await response.json();
 
         let html = sourceBadgeHtml(data.source);
-        html += `<div class="info-item" style="border-left-color: var(--primary); margin-bottom:16px;"><div class="info-value">${data.message}</div></div>`;
+        html += `<div class="info-item" style="border-left-color: ${data.success ? 'var(--primary)' : 'var(--warn)'}; margin-bottom:16px;"><div class="info-value">${escapeHtml(data.message)}</div></div>`;
 
-        data.pharmacies.forEach(p => {
+        (data.pharmacies || []).forEach(p => {
+            const mapsUrl = (p.lat && p.lng)
+                ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.lat + ',' + p.lng)}`
+                : null;
             html += `
                 <div class="location-card">
                     <div class="location-header">
-                        <div class="location-name">${ICONS.pharmacy}${p.name}</div>
-                        <div class="location-distance">${p.distance}</div>
+                        <div class="location-name">${ICONS.pharmacy}${escapeHtml(p.name)}</div>
+                        <div class="location-distance">${escapeHtml(p.distance)}</div>
                     </div>
                     <div class="location-details">
-                        <div>${ICONS.pin}${p.address}</div>
-                        <div>${ICONS.phone}${p.phone}</div>
-                        <div>${ICONS.clock}${p.hours}</div>
+                        <div>${ICONS.pin}${escapeHtml(p.address)}</div>
+                        <div>${ICONS.phone}${escapeHtml(p.phone)}</div>
+                        <div>${ICONS.clock}${escapeHtml(p.hours)}</div>
+                        ${mapsUrl ? `<div style="margin-top:4px;"><a class="link-btn" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">Open exact location in Google Maps &rarr;</a></div>` : ''}
                     </div>
                 </div>
             `;
@@ -2825,7 +2844,7 @@ async function findHospitals() {
 
     btnText.classList.add('hidden');
     loader.classList.remove('hidden');
-    resultDiv.innerHTML = '<div style="text-align:center;padding:40px"><div class="loading" style="margin:0 auto 20px"></div><div>Finding healthcare facilities...</div></div>';
+    resultDiv.innerHTML = '<div style="text-align:center;padding:40px"><div class="loading" style="margin:0 auto 20px"></div><div>Finding exact healthcare facilities...</div></div>';
     resultDiv.classList.add('active');
 
     try {
@@ -2842,24 +2861,28 @@ async function findHospitals() {
 
         let html = sourceBadgeHtml(data.source);
         html += `
-            <div class="info-item" style="border-left-color: ${data.is_emergency ? 'var(--danger)' : 'var(--safe)'}; margin-bottom:16px;">
+            <div class="info-item" style="border-left-color: ${data.is_emergency ? 'var(--danger)' : data.success ? 'var(--safe)' : 'var(--warn)'}; margin-bottom:16px;">
                 <div class="info-value" style="color: ${data.is_emergency ? 'var(--danger)' : 'var(--ink)'}; font-weight: 600;">
-                    ${data.message}
+                    ${escapeHtml(data.message)}
                 </div>
             </div>
         `;
 
-        data.hospitals.forEach(h => {
+        (data.hospitals || []).forEach(h => {
+            const mapsUrl = (h.lat && h.lng)
+                ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.lat + ',' + h.lng)}`
+                : null;
             html += `
                 <div class="location-card" style="border-left-color: ${h.emergency ? 'var(--danger)' : 'var(--safe)'};">
                     <div class="location-header">
-                        <div class="location-name">${ICONS.hospital}${h.name}</div>
-                        <div class="location-distance">${h.distance}</div>
+                        <div class="location-name">${ICONS.hospital}${escapeHtml(h.name)}</div>
+                        <div class="location-distance">${escapeHtml(h.distance)}</div>
                     </div>
                     <div class="location-details">
-                        <div>${ICONS.pin}${h.type || 'Healthcare Facility'}</div>
-                        <div>${ICONS.phone}${h.phone}</div>
+                        <div>${ICONS.pin}${escapeHtml(h.type || 'Healthcare Facility')}${h.address ? ' · ' + escapeHtml(h.address) : ''}</div>
+                        <div>${ICONS.phone}${escapeHtml(h.phone)}</div>
                         ${h.emergency ? '<div class="emergency-badge">24/7 EMERGENCY</div>' : ''}
+                        ${mapsUrl ? `<div style="margin-top:4px;"><a class="link-btn" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">Open exact location in Google Maps &rarr;</a></div>` : ''}
                     </div>
                 </div>
             `;
