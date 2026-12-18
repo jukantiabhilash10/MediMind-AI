@@ -1,0 +1,3228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediMind by HealSync Technologies - AI Healthcare Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    /* Typography */
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+
+    /* Paper + ink */
+    --paper: #F5F6F1;
+    --paper-raised: #FFFFFF;
+    --paper-sunken: #EEF0EA;
+    --ink: #16211C;
+    --ink-soft: #52645A;
+    --ink-faint: #8A9A8F;
+    --line: #DDE3D9;
+    --line-strong: #C4CDC1;
+
+    /* Brand: deep apothecary teal + amber accent */
+    --primary: #0F5C4C;
+    --primary-dark: #0A4438;
+    --primary-tint: #E3EFEA;
+    --primary-tint-strong: #CBE0D6;
+
+    --accent: #B8722C;
+    --accent-dark: #955C22;
+    --accent-tint: #F8ECDC;
+
+    /* Semantic (kept close to medical convention) */
+    --danger: #B0281E;
+    --danger-dark: #8E2018;
+    --danger-tint: #F9E7E4;
+
+    --safe: #2E7D46;
+    --safe-tint: #E5F1E7;
+
+    --warn: #B8722C;
+    --warn-tint: #F8ECDC;
+
+    --shadow-sm: 0 1px 2px rgba(22, 33, 28, 0.06), 0 1px 1px rgba(22, 33, 28, 0.04);
+    --shadow-md: 0 4px 16px rgba(22, 33, 28, 0.08), 0 1px 3px rgba(22, 33, 28, 0.06);
+    --shadow-lg: 0 12px 32px rgba(22, 33, 28, 0.12), 0 2px 8px rgba(22, 33, 28, 0.06);
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+}
+
+body {
+    font-family: var(--font-body);
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 24px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle paper texture via layered radial gradients, not a loud hero gradient */
+body {
+    background-image:
+        radial-gradient(circle at 15% 8%, rgba(15, 92, 76, 0.05), transparent 40%),
+        radial-gradient(circle at 85% 92%, rgba(184, 114, 44, 0.05), transparent 40%);
+    background-attachment: fixed;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* ==================== Icons ==================== */
+.icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: -0.15em;
+    flex-shrink: 0;
+}
+
+/* ==================== Header / Masthead ==================== */
+.header {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F8FBF9 100%);
+    padding: 22px 32px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-md);
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    position: relative;
+}
+
+.header::before {
+    content: "";
+    position: absolute;
+    left: 32px;
+    right: 32px;
+    bottom: 0;
+    height: 3px;
+    background: repeating-linear-gradient(90deg, var(--primary) 0 6px, transparent 6px 12px);
+    opacity: 0.35;
+    border-radius: 2px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.logo-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(15, 92, 76, 0.22);
+}
+
+.logo-icon .icon {
+    width: 26px;
+    height: 26px;
+    stroke-width: 1.75;
+}
+
+.logo h1 {
+    font-family: var(--font-display);
+    font-size: 27px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+}
+
+.logo span {
+    display: block;
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-weight: 500;
+    margin-top: 3px;
+}
+
+.status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary);
+    background: var(--primary-tint);
+    padding: 6px 12px 6px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.02em;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--primary);
+    display: inline-block;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+.header-meta {
+    text-align: right;
+}
+
+.header-tagline {
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+}
+
+/* ==================== Main Grid ==================== */
+.main-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+    margin-bottom: 20px;
+    align-items: stretch;
+}
+
+.main-grid > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.main-grid .card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* ==================== Cards ==================== */
+.card {
+    background: var(--paper-raised);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    padding: 26px;
+    box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+}
+
+.card-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary);
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.card-icon .icon {
+    width: 19px;
+    height: 19px;
+}
+
+.card-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.card-subtitle {
+    font-size: 12px;
+    color: var(--ink-faint);
+    margin-top: 1px;
+}
+
+/* ==================== Tabs ==================== */
+.tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 22px;
+    background: var(--paper-sunken);
+    padding: 5px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+}
+
+.tab {
+    flex: 1;
+    padding: 10px 12px;
+    border: none;
+    background: transparent;
+    border-radius: 7px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.tab .icon {
+    width: 15px;
+    height: 15px;
+}
+
+.tab.active {
+    background: var(--paper-raised);
+    color: var(--primary);
+    box-shadow: var(--shadow-sm);
+}
+
+.tab:hover:not(.active) {
+    color: var(--ink);
+    background: rgba(255,255,255,0.5);
+}
+
+/* Sub-tabs (Search by Name / Scan Photo) */
+.subtabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.subtab-btn {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1.5px solid var(--line);
+    background: var(--paper-raised);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+
+.subtab-btn .icon {
+    width: 15px;
+    height: 15px;
+}
+
+.subtab-btn.active {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-tint);
+}
+
+/* ==================== Form Elements ==================== */
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin-bottom: 7px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.form-input, .form-select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    color: var(--ink);
+    transition: all 0.15s;
+    background: var(--paper-raised);
+}
+
+.form-input:focus, .form-select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-tint);
+}
+
+.form-input::placeholder {
+    color: var(--ink-faint);
+}
+
+.btn {
+    padding: 12px 22px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 14.5px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn .icon {
+    width: 16px;
+    height: 16px;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+    width: 100%;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    background: var(--paper-sunken);
+    color: var(--ink);
+}
+
+.btn-secondary:hover {
+    background: var(--line);
+}
+
+.btn-outline {
+    background: var(--paper-raised);
+    color: var(--primary);
+    border: 1.5px solid var(--primary);
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+}
+
+.btn-outline .icon {
+    width: 14px;
+    height: 14px;
+}
+
+.btn-outline:hover {
+    background: var(--primary-tint);
+}
+
+/* ==================== Result Sections ==================== */
+.result-section {
+    margin-top: 22px;
+    display: none;
+}
+
+.result-section.active {
+    display: block;
+    animation: slideIn 0.25s ease-out;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Medicine result card — styled like a prescription label */
+.medicine-card {
+    background: var(--primary);
+    background-image: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border-radius: var(--radius-md);
+    padding: 22px 24px;
+    color: #fff;
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+}
+
+.medicine-card::after {
+    content: "℞";
+    position: absolute;
+    right: 18px;
+    top: 8px;
+    font-family: var(--font-display);
+    font-size: 64px;
+    opacity: 0.12;
+    line-height: 1;
+}
+
+.medicine-name {
+    font-family: var(--font-display);
+    font-size: 25px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+}
+
+.medicine-generic {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    opacity: 0.85;
+    margin-bottom: 14px;
+    letter-spacing: 0.01em;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.quick-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    margin-bottom: 14px;
+}
+
+.quick-pills-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-right: 2px;
+}
+
+.quick-pill {
+    background: var(--paper-sunken);
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.quick-pill:hover {
+    background: var(--primary-tint);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.info-item {
+    background: var(--paper-sunken);
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--primary);
+}
+
+.info-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.info-label .icon {
+    width: 13px;
+    height: 13px;
+}
+
+.info-value {
+    color: var(--ink);
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-right: 6px;
+    margin-top: 6px;
+}
+
+.badge-success {
+    background: var(--safe-tint);
+    color: var(--safe);
+}
+
+.badge-warning {
+    background: var(--warn-tint);
+    color: var(--warn);
+}
+
+.badge-danger {
+    background: var(--danger-tint);
+    color: var(--danger);
+}
+
+.badge-info {
+    background: var(--primary-tint);
+    color: var(--primary);
+}
+
+/* ==================== Reminders ==================== */
+.reminder-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.reminder-item {
+    background: var(--paper-sunken);
+    padding: 13px 14px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-left: 3px solid var(--primary);
+}
+
+.reminder-time {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--primary);
+    min-width: 88px;
+    font-size: 13.5px;
+}
+
+.reminder-details {
+    flex: 1;
+}
+
+.reminder-medicine {
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 14px;
+}
+
+.reminder-instruction {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin-top: 1px;
+}
+
+/* ==================== Conflict Checker ==================== */
+.conflict-item {
+    background: var(--danger-tint);
+    border: 1.5px solid rgba(176, 40, 30, 0.25);
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 12px;
+}
+
+.conflict-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.conflict-severity {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.severity-high {
+    background: var(--danger);
+    color: white;
+}
+
+.severity-moderate {
+    background: var(--accent);
+    color: white;
+}
+
+.safe-item {
+    background: var(--safe-tint);
+    border: 1.5px solid rgba(46, 125, 70, 0.2);
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    color: var(--safe);
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ==================== Diet Plan ==================== */
+.diet-section {
+    margin-bottom: 20px;
+}
+
+.diet-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.diet-title .icon {
+    width: 15px;
+    height: 15px;
+}
+
+.food-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.food-item {
+    background: var(--safe-tint);
+    color: var(--safe);
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.avoid-item {
+    background: var(--danger-tint);
+    color: var(--danger);
+}
+
+/* ==================== Pharmacy/Hospital Cards ==================== */
+.location-card {
+    background: var(--paper-sunken);
+    padding: 15px 16px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 10px;
+    border-left: 3px solid var(--safe);
+}
+
+.location-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 8px;
+    gap: 10px;
+}
+
+.location-name {
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.location-name .icon {
+    width: 15px;
+    height: 15px;
+    color: var(--safe);
+    flex-shrink: 0;
+}
+
+.location-distance {
+    background: var(--safe);
+    color: white;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11.5px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    white-space: nowrap;
+}
+
+.location-details {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 13px;
+    color: var(--ink-soft);
+}
+
+.location-details > div {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.location-details .icon {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    color: var(--ink-faint);
+}
+
+.emergency-badge {
+    background: var(--danger);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-block;
+    margin-top: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+/* Live vs sample data source badge */
+.source-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.source-live {
+    background: var(--safe-tint);
+    color: var(--safe);
+}
+
+.source-demo {
+    background: var(--warn-tint);
+    color: var(--warn);
+}
+
+.source-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* ==================== Photo scan ==================== */
+.scan-dropzone {
+    border: 1.5px dashed var(--line-strong);
+    border-radius: var(--radius-md);
+    padding: 32px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--paper-sunken);
+}
+
+.scan-dropzone:hover, .scan-dropzone.dragover {
+    border-color: var(--primary);
+    background: var(--primary-tint);
+}
+
+.scan-dropzone .scan-icon {
+    width: 34px;
+    height: 34px;
+    margin: 0 auto 12px;
+    color: var(--primary);
+}
+
+.scan-preview {
+    max-width: 100%;
+    max-height: 220px;
+    border-radius: var(--radius-sm);
+    margin-top: 14px;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--line);
+}
+
+.ocr-text-box {
+    background: var(--ink);
+    color: #C9E8D8;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    margin-top: 10px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.6;
+}
+
+.scan-warning-banner {
+    background: var(--warn-tint);
+    color: var(--ink);
+    border-left: 3px solid var(--warn);
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    margin-top: 12px;
+    line-height: 1.5;
+}
+
+.scan-candidate-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.scan-candidate-card {
+    background: var(--paper-raised);
+    border: 1.5px solid var(--line);
+    border-left: 3px solid var(--primary);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.scan-candidate-card.confirmed {
+    border-color: var(--safe);
+    border-left-color: var(--safe);
+    background: var(--safe-tint);
+}
+
+.scan-candidate-card.dismissed {
+    opacity: 0.45;
+    border-left-color: var(--ink-faint);
+}
+
+.confidence-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.confidence-high { background: var(--safe-tint); color: var(--safe); }
+.confidence-medium { background: var(--warn-tint); color: var(--warn); }
+.confidence-low { background: var(--danger-tint); color: var(--danger); }
+
+.medical-disclaimer-footer {
+    margin-top: 22px;
+    padding: 14px 18px;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--warn);
+    border-radius: var(--radius-md);
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+}
+
+/* ==================== My Schedule dashboard ==================== */
+.schedule-item {
+    background: var(--paper-sunken);
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 9px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-left: 3px solid var(--primary);
+    transition: all 0.15s;
+}
+
+.schedule-item.taken {
+    opacity: 0.5;
+    border-left-color: var(--safe);
+}
+
+.schedule-item.overdue {
+    border-left-color: var(--danger);
+}
+
+.schedule-checkbox {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: var(--safe);
+    flex-shrink: 0;
+}
+
+.schedule-details {
+    flex: 1;
+}
+
+.schedule-medicine {
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 14px;
+}
+
+.schedule-time {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    margin-top: 2px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--ink-soft);
+}
+
+.empty-state .empty-icon {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 14px;
+    color: var(--ink-faint);
+}
+
+.location-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.location-input-row .form-input {
+    flex: 1;
+}
+
+/* ==================== AI Assistant Panel ==================== */
+.chat-container {
+    flex: 1;
+    min-height: 420px;
+    max-height: 600px;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    background: var(--paper-sunken);
+    border-radius: var(--radius-md);
+    margin-bottom: 14px;
+    border: 1px solid var(--line);
+}
+
+.message {
+    margin-bottom: 16px;
+    animation: slideIn 0.25s ease-out;
+    overflow: hidden;
+}
+
+.message-user {
+    background: var(--primary);
+    color: white;
+    padding: 11px 15px;
+    border-radius: 14px 14px 3px 14px;
+    max-width: 82%;
+    margin-left: auto;
+    display: inline-block;
+    float: right;
+    clear: both;
+    font-size: 14px;
+}
+
+.message-ai {
+    background: var(--paper-raised);
+    color: var(--ink);
+    padding: 12px 16px;
+    border-radius: 14px 14px 14px 3px;
+    max-width: 88%;
+    display: inline-block;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--line);
+    clear: both;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.message-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 10px;
+}
+
+.suggestion-btn {
+    background: var(--paper-sunken);
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.suggestion-btn:hover {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.chat-input-container {
+    display: flex;
+    gap: 10px;
+}
+
+.chat-input {
+    flex: 1;
+}
+
+.send-btn {
+    padding: 12px 22px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 14.5px;
+    transition: all 0.15s;
+}
+
+.send-btn:hover {
+    background: var(--primary-dark);
+}
+
+/* ==================== Features Grid ==================== */
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.feature-card {
+    background: var(--paper-raised);
+    padding: 22px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    transition: all 0.2s;
+}
+
+.feature-card:hover {
+    border-color: var(--primary-tint-strong);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.feature-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary-tint);
+    color: var(--primary);
+    margin-bottom: 14px;
+}
+
+.feature-icon .icon {
+    width: 22px;
+    height: 22px;
+}
+
+.feature-title {
+    font-family: var(--font-display);
+    font-size: 16.5px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 7px;
+}
+
+.feature-desc {
+    color: var(--ink-soft);
+    line-height: 1.6;
+    font-size: 13.5px;
+}
+
+/* ==================== Loading ==================== */
+.loading {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2.5px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ==================== Toasts ==================== */
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 340px;
+}
+
+.toast {
+    background: var(--ink);
+    color: #fff;
+    padding: 13px 17px;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lg);
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    font-weight: 500;
+    animation: toastIn 0.2s ease-out;
+    border-left: 3px solid var(--primary-tint-strong);
+}
+
+.toast.toast-error { border-left-color: var(--danger); }
+.toast.toast-success { border-left-color: var(--safe); }
+
+@keyframes toastIn {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+
+/* ==================== Accounts / cloud sync ==================== */
+.auth-area { display:flex; justify-content:flex-end; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+.auth-chip { font-size:12.5px; color:var(--ink-soft); background:var(--paper-sunken); border:1px solid var(--line); padding:6px 12px; border-radius:20px; max-width:230px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.modal-overlay { position:fixed; inset:0; background:rgba(22,33,28,0.55); display:flex; align-items:center; justify-content:center; z-index:2000; padding:16px; }
+.modal-overlay.hidden { display:none; }
+.modal-box { background:var(--paper-raised); border-radius:var(--radius-md); box-shadow:var(--shadow-lg); width:100%; max-width:410px; padding:26px 26px 22px; position:relative; }
+.modal-box h2 { font-family:var(--font-display); font-size:22px; color:var(--ink); margin:0 0 4px; }
+.modal-sub { font-size:13px; color:var(--ink-soft); margin-bottom:16px; }
+.modal-close { position:absolute; top:10px; right:12px; background:none; border:none; font-size:22px; color:var(--ink-faint); cursor:pointer; line-height:1; }
+.modal-close:hover { color:var(--ink); }
+.modal-error { background:var(--danger-tint); color:var(--danger-dark); border-left:3px solid var(--danger); padding:9px 12px; border-radius:var(--radius-sm); font-size:13px; margin-bottom:12px; }
+.modal-ok { background:var(--safe-tint); color:var(--safe); border-left:3px solid var(--safe); padding:9px 12px; border-radius:var(--radius-sm); font-size:13px; margin-bottom:12px; }
+.link-btn { background:none; border:none; color:var(--primary); font-weight:600; cursor:pointer; font-size:13px; padding:0; font-family:var(--font-body); }
+.link-btn:hover { text-decoration:underline; }
+.acc-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
+.acc-section-title { font-family:var(--font-display); font-weight:600; color:var(--ink); font-size:17px; margin:0 0 4px; }
+.acc-divider { border:none; border-top:1px solid var(--line); margin:24px 0 18px; }
+.history-item { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; padding:11px 14px; border:1px solid var(--line); border-left:3px solid var(--primary); border-radius:var(--radius-sm); margin-bottom:8px; background:var(--paper-raised); }
+.history-item.unmatched { border-left-color:var(--warn); }
+.history-name { font-weight:700; color:var(--ink); font-size:14px; }
+.history-meta { font-size:12px; color:var(--ink-soft); margin-top:2px; }
+@media (max-width: 600px) { .acc-grid { grid-template-columns:1fr; } }
+
+/* ==================== Responsive ==================== */
+@media (max-width: 1024px) {
+    .main-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    body { padding: 14px; }
+    .features-grid { grid-template-columns: 1fr; }
+    .header { flex-direction: column; align-items: flex-start; text-align: left; }
+    .header-meta { text-align: left; }
+    .tabs { flex-wrap: wrap; }
+    .tab { flex: 1 1 auto; font-size: 12px; padding: 9px 8px; }
+    .tab .icon { display: none; }
+    .location-input-row { flex-direction: column; }
+}
+
+/* ==================== Scrollbar ==================== */
+::-webkit-scrollbar { width: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-faint); }
+</style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M10.5 20.5 3.5 13.5a5 5 0 1 1 7-7l7 7a5 5 0 1 1-7 7Z"/><path d="M8.5 8.5 15.5 15.5"/></svg>
+            </div>
+            <div>
+                <h1>MediMind</h1>
+                <span>by HealSync Technologies — AI medicine guidance, reminders &amp; daily health support in one platform</span>
+            </div>
+        </div>
+        <div class="header-meta">
+            <div id="authArea" class="auth-area hidden"></div>
+            <div class="status-chip">
+                <span class="status-dot"></span>
+                Live Product Demo
+            </div>
+            <div class="header-tagline">MEDICINE · REMINDERS · DIET · SAFETY · LOCATION</div>
+        </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="main-grid">
+        <!-- Left Panel - Main Features -->
+        <div>
+            <!-- Feature Tabs -->
+            <div class="card">
+                <div class="tabs main-tabs">
+                    <button class="tab active" onclick="switchTab('medicine')"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Medicine Info</button>
+                    <button class="tab" onclick="switchTab('reminder')"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Reminders</button>
+                    <button class="tab" onclick="switchTab('schedule')"><svg class="icon" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2v4M15 2v4M5 9h14"/><path d="m9 14 2 2 4-4"/></svg>My Schedule</button>
+                    <button class="tab" onclick="switchTab('conflict')"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.01"/></svg>Conflicts</button>
+                    <button class="tab" onclick="switchTab('diet')"><svg class="icon" viewBox="0 0 24 24"><path d="M12 21c-4-3-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-3 8-7 11Z"/><path d="M12 13v-3M12 10c0-2 1.5-3 3-3"/></svg>Diet Plan</button>
+                    <button class="tab" onclick="switchTab('location')"><svg class="icon" viewBox="0 0 24 24"><path d="M12 22s7-7.4 7-12.5A7 7 0 0 0 5 9.5C5 14.6 12 22 12 22Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Find Nearby</button>
+                    <button class="tab hidden" id="accountTabBtn" onclick="switchTab('account')"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Account</button>
+                </div>
+
+                <!-- Medicine Info Tab -->
+                <div id="medicineTab" class="tab-content">
+                    <div class="subtabs">
+                        <button class="subtab-btn active" id="subtabSearchBtn" onclick="switchMedicineSubtab('search')"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Search by Name</button>
+                        <button class="subtab-btn" id="subtabScanBtn" onclick="switchMedicineSubtab('scan')"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2M20 8V6a2 2 0 0 0-2-2h-2M20 16v2a2 2 0 0 1-2 2h-2"/><circle cx="12" cy="12" r="3.5"/></svg>Scan Photo (OCR)</button>
+                    </div>
+
+                    <div id="medicineSearchPanel">
+                        <div class="form-group" style="margin-bottom: 8px;">
+                            <label class="form-label">Enter Medicine Name</label>
+                            <input type="text" id="medicineInput" class="form-input" placeholder="e.g., Paracetamol, Dolo 650, Cetirizine" onkeypress="if(event.key==='Enter') analyzeMedicine()">
+                        </div>
+                        <div class="quick-pills">
+                            <span class="quick-pills-label">Try:</span>
+                            <button type="button" class="quick-pill" onclick="quickSearchMedicine('Dolo 650')">Dolo 650</button>
+                            <button type="button" class="quick-pill" onclick="quickSearchMedicine('Augmentin 625')">Augmentin 625</button>
+                            <button type="button" class="quick-pill" onclick="quickSearchMedicine('Metformin')">Metformin</button>
+                            <button type="button" class="quick-pill" onclick="quickSearchMedicine('Cetirizine')">Cetirizine</button>
+                            <button type="button" class="quick-pill" onclick="quickSearchMedicine('بانادول')">بانادول (Egypt)</button>
+                        </div>
+                        <button class="btn btn-primary" onclick="analyzeMedicine()">
+                            <span id="analyzeBtnText">Analyze Medicine</span>
+                            <span id="analyzeLoader" class="loading hidden"></span>
+                        </button>
+                    </div>
+
+                    <div id="medicineScanPanel" class="hidden">
+                        <div class="scan-dropzone" onclick="document.getElementById('scanFileInput').click()">
+                            <svg class="icon scan-icon" viewBox="0 0 24 24"><path d="M4 8V6a1 1 0 0 1 1-1h2M4 16v2a1 1 0 0 0 1 1h2M20 8V6a1 1 0 0 0-1-1h-2M20 16v2a1 1 0 0 1-1 1h-2"/><circle cx="12" cy="12" r="4"/></svg>
+                            <div style="font-weight: 700; color: var(--ink); font-size: 14.5px;">Click to upload a photo of a medicine strip, box, or prescription</div>
+                            <div style="font-size: 12.5px; color: var(--ink-soft); margin-top: 6px;">Real OCR detects one or more candidate medicines with confidence levels — always confirm before use</div>
+                            <input type="file" id="scanFileInput" accept="image/*" capture="environment" class="hidden" onchange="handleScanFileSelect(event)">
+                        </div>
+                        <img id="scanPreviewImg" class="scan-preview hidden">
+                        <button class="btn btn-primary" style="margin-top: 14px;" onclick="scanMedicineImage()" id="scanBtn" disabled>
+                            <span id="scanBtnText">Scan &amp; Identify Medicine</span>
+                            <span id="scanLoader" class="loading hidden"></span>
+                        </button>
+                        <div id="scanOcrResult"></div>
+                    </div>
+
+                    <div id="medicineResult" class="result-section"></div>
+                </div>
+
+                <!-- Reminder Tab -->
+                <div id="reminderTab" class="tab-content hidden">
+                    <div id="notifyBanner" class="info-item" style="border-left-color: var(--warn); display:flex; align-items:center; justify-content:space-between; gap: 12px; flex-wrap: wrap;">
+                        <div class="info-value" style="margin:0; display:flex; align-items:center; gap:8px;"><svg class="icon" style="width:16px;height:16px;flex-shrink:0;" viewBox="0 0 24 24"><path d="M10 21a2 2 0 0 0 4 0M6 8a6 6 0 1 1 12 0c0 4 1.5 6 2 6.5H4C4.5 14 6 12 6 8Z"/></svg>Enable browser notifications so MediMind can actually alert you when a dose is due.</div>
+                        <button class="btn-outline" onclick="enableNotifications()" id="enableNotifyBtn">Enable Notifications</button>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 20px;">
+                        <label class="form-label">Medicine Name</label>
+                        <input type="text" id="reminderMedicine" class="form-input" placeholder="e.g., Azithromycin">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Treatment Duration (Days)</label>
+                        <input type="number" id="reminderDuration" class="form-input" value="5" min="1" max="30">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" id="reminderStartDate" class="form-input">
+                    </div>
+                    <button class="btn btn-primary" onclick="generateReminders()">Generate Reminder Schedule</button>
+                    <div style="font-size: 12px; color: var(--ink-soft); margin-top: 8px;">Saved automatically to <strong>My Schedule</strong> — persists even after you close this tab.</div>
+
+                    <div id="reminderResult" class="result-section"></div>
+                </div>
+
+                <!-- My Schedule Tab (persistent dashboard) -->
+                <div id="scheduleTab" class="tab-content hidden">
+                    <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                        <div>
+                            <div style="font-family: var(--font-display); font-weight:600; color: var(--ink); font-size: 17px;">Your Active Medication Schedule</div>
+                            <div style="font-size: 12.5px; color: var(--ink-soft);" id="scheduleSyncNote">Saved on this device — survives page reloads</div>
+                        </div>
+                        <div style="display:flex; gap: 8px;">
+                            <button class="btn-outline" onclick="sendTestNotification()"><svg class="icon" viewBox="0 0 24 24"><path d="M10 21a2 2 0 0 0 4 0M6 8a6 6 0 1 1 12 0c0 4 1.5 6 2 6.5H4C4.5 14 6 12 6 8Z"/></svg>Test Notification</button>
+                            <button class="btn-outline" style="border-color: var(--danger); color: var(--danger);" onclick="clearAllReminders()"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/></svg>Clear All</button>
+                        </div>
+                    </div>
+                    <div id="scheduleList"></div>
+                </div>
+
+
+                <!-- Account Tab (shown only when Supabase is configured) -->
+                <div id="accountTab" class="tab-content hidden">
+                    <div id="accountBody"></div>
+                </div>
+
+                <!-- Conflict Checker Tab -->
+                <div id="conflictTab" class="tab-content hidden">
+                    <div class="form-group" style="margin-bottom: 8px;">
+                        <label class="form-label">Enter Medicines (comma separated)</label>
+                        <input type="text" id="conflictInput" class="form-input" placeholder="e.g., Paracetamol, Aspirin, Ibuprofen">
+                    </div>
+                    <div class="quick-pills">
+                        <span class="quick-pills-label">Try:</span>
+                        <button type="button" class="quick-pill" onclick="document.getElementById('conflictInput').value='Aspirin, Ibuprofen'; checkConflicts();">Aspirin + Ibuprofen</button>
+                        <button type="button" class="quick-pill" onclick="document.getElementById('conflictInput').value='Azithromycin, Omeprazole'; checkConflicts();">Azithromycin + Omeprazole</button>
+                    </div>
+                    <button class="btn btn-primary" onclick="checkConflicts()">Check Medicine Interactions</button>
+
+                    <div id="conflictResult" class="result-section"></div>
+                </div>
+
+                <!-- Diet Plan Tab -->
+                <div id="dietTab" class="tab-content hidden">
+                    <div class="form-group">
+                        <label class="form-label">Select Health Condition</label>
+                        <select id="dietCondition" class="form-select">
+                            <option value="">Choose condition...</option>
+                            <option value="fever">Fever</option>
+                            <option value="cold">Cold & Cough</option>
+                            <option value="acidity">Acidity / Heartburn</option>
+                            <option value="diabetes">Diabetes</option>
+                            <option value="diarrhea">Diarrhea</option>
+                            <option value="headache">Headache</option>
+                            <option value="allergy">Allergies</option>
+                            <option value="hypertension">High Blood Pressure</option>
+                            <option value="cholesterol">High Cholesterol</option>
+                            <option value="thyroid">Thyroid</option>
+                            <option value="pcos">PCOS / PCOD</option>
+                            <option value="anemia">Anemia</option>
+                            <option value="kidney disease">Kidney Disease</option>
+                            <option value="gout">Gout</option>
+                            <option value="arthritis">Arthritis / Joint Pain</option>
+                            <option value="pregnancy">Pregnancy</option>
+                            <option value="constipation">Constipation</option>
+                            <option value="ibs">IBS</option>
+                            <option value="gastritis">Gastritis / Ulcer</option>
+                            <option value="migraine">Migraine</option>
+                            <option value="acne">Acne</option>
+                            <option value="osteoporosis">Osteoporosis</option>
+                            <option value="uti">UTI</option>
+                            <option value="fatty liver">Fatty Liver</option>
+                            <option value="heart disease">Heart Disease</option>
+                            <option value="anxiety">Anxiety / Stress</option>
+                            <option value="insomnia">Insomnia</option>
+                            <option value="asthma">Asthma</option>
+                            <option value="eczema">Eczema / Skin</option>
+                            <option value="menopause">Menopause</option>
+                            <option value="low immunity">Low Immunity</option>
+                            <option value="weight management">Weight Management</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="getDietPlan()">Get Diet Recommendations</button>
+
+                    <div id="dietResult" class="result-section"></div>
+                </div>
+
+                <!-- Location Finder Tab -->
+                <div id="locationTab" class="tab-content hidden">
+                    <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
+                        <div class="tabs" style="margin: 0;">
+                            <button class="tab active" onclick="switchLocation('pharmacy')"><svg class="icon" viewBox="0 0 24 24"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/></svg>Pharmacies</button>
+                            <button class="tab" onclick="switchLocation('hospital')"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M12 8v6M9 11h6"/></svg>Hospitals</button>
+                        </div>
+                        <button class="btn-outline" onclick="testLiveConnection()" id="testConnectionBtn"><svg class="icon" viewBox="0 0 24 24"><path d="M8 12a4 4 0 0 1 8 0M5 9a8 8 0 0 1 14 0M12 16v.01"/></svg>Test Live Connection</button>
+                    </div>
+                    <div id="connectionTestResult"></div>
+
+                    <div id="pharmacySection">
+                        <div class="form-group">
+                            <label class="form-label">Your Location</label>
+                            <div class="location-input-row">
+                                <input type="text" id="pharmacyLocationInput" class="form-input" placeholder="Type a city/area, or use GPS →">
+                                <button class="btn-outline" onclick="useGpsFor('pharmacy')"><svg class="icon" viewBox="0 0 24 24"><path d="M12 22s7-7.4 7-12.5A7 7 0 0 0 5 9.5C5 14.6 12 22 12 22Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Use My Location</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Medicine to Find (Optional)</label>
+                            <input type="text" id="pharmacyMedicine" class="form-input" placeholder="e.g., Azithromycin">
+                        </div>
+                        <button class="btn btn-primary" onclick="findPharmacies()">
+                            <span id="pharmacyBtnText">Find Nearby Pharmacies</span>
+                            <span id="pharmacyLoader" class="loading hidden"></span>
+                        </button>
+                        <div id="pharmacyResult" class="result-section"></div>
+                    </div>
+
+                    <div id="hospitalSection" class="hidden">
+                        <div class="form-group">
+                            <label class="form-label">Your Location</label>
+                            <div class="location-input-row">
+                                <input type="text" id="hospitalLocationInput" class="form-input" placeholder="Type a city/area, or use GPS →">
+                                <button class="btn-outline" onclick="useGpsFor('hospital')"><svg class="icon" viewBox="0 0 24 24"><path d="M12 22s7-7.4 7-12.5A7 7 0 0 0 5 9.5C5 14.6 12 22 12 22Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Use My Location</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Health Condition</label>
+                            <input type="text" id="hospitalCondition" class="form-input" placeholder="e.g., Fever, Chest pain">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Severity</label>
+                            <select id="hospitalSeverity" class="form-select">
+                                <option value="normal">Normal Consultation</option>
+                                <option value="emergency">Emergency</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="findHospitals()">
+                            <span id="hospitalBtnText">Find Nearby Hospitals</span>
+                            <span id="hospitalLoader" class="loading hidden"></span>
+                        </button>
+                        <div id="hospitalResult" class="result-section"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel - AI Assistant -->
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"/><path d="M7 9h10M7 13h6"/></svg>
+                    </div>
+                    <div>
+                        <div class="card-title">HealSync AI Assistant</div>
+                        <div class="card-subtitle">Ask about symptoms, dosage, diet, or find care nearby</div>
+                    </div>
+                </div>
+
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message">
+<div class="message-ai">
+    Hello! I'm the HealSync AI Assistant. I can help you with:<br><br>
+    · Medicine information &amp; dosage guidance<br>
+    · Smart reminders &amp; schedules<br>
+    · Diet plans for recovery<br>
+    · Nearby pharmacies &amp; hospitals<br>
+    · Medicine interaction checks<br><br>
+    What would you like to know?
+    <div class="message-suggestions">
+        <button class="suggestion-btn" onclick="document.getElementById('chatInput').value='What is Dolo 650?'; sendMessage();">What is Dolo 650?</button>
+        <button class="suggestion-btn" onclick="document.getElementById('chatInput').value='I can\'t sleep'; sendMessage();">I can't sleep</button>
+        <button class="suggestion-btn" onclick="document.getElementById('chatInput').value='Side effects of Ibuprofen'; sendMessage();">Side effects of Ibuprofen</button>
+        <button class="suggestion-btn" onclick="document.getElementById('chatInput').value='Can I take Aspirin with Ibuprofen?'; sendMessage();">Aspirin + Ibuprofen?</button>
+    </div>
+</div>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-container">
+                        <input type="text" id="chatInput" class="form-input chat-input" placeholder="Ask me anything about health..." onkeypress="if(event.key==='Enter') sendMessage()">
+                        <button class="send-btn" onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Overview -->
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M10.5 20.5 3.5 13.5a5 5 0 1 1 7-7l7 7a5 5 0 1 1-7 7Z"/><path d="M8.5 8.5 15.5 15.5"/></svg></div>
+            <div class="feature-title">Multi-Market Medicine Database</div>
+            <div class="feature-desc">279,000+ real brand records across India &amp; Egypt, plus 134 clinical profiles (15 with fully verified dosage &amp; interaction data, the rest with real uses/side-effects) — plus real photo-based scanning (OCR) to identify a medicine from a strip or box.</div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+            <div class="feature-title">Intelligent Reminders</div>
+            <div class="feature-desc">Auto-generated schedules that persist across sessions and trigger real browser notifications when a dose is due.</div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.01"/></svg></div>
+            <div class="feature-title">Safety Conflict Checker</div>
+            <div class="feature-desc">Detects dangerous medicine interactions — including drug-class-level conflicts — and provides timing recommendations.</div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 21c-4-3-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-3 8-7 11Z"/><path d="M12 13v-3M12 10c0-2 1.5-3 3-3"/></svg></div>
+            <div class="feature-title">AI Diet Planning</div>
+            <div class="feature-desc">Personalized nutrition guidance for various health conditions, paired with commonly used medicines for that condition.</div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 22s7-7.4 7-12.5A7 7 0 0 0 5 9.5C5 14.6 12 22 12 22Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
+            <div class="feature-title">Nearby Healthcare</div>
+            <div class="feature-desc">Live pharmacy/hospital lookup via GPS or typed location — powered by free OpenStreetMap data, upgradeable to Google Places.</div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"/><path d="M7 9h10M7 13h6"/></svg></div>
+            <div class="feature-title">AI Health Assistant</div>
+            <div class="feature-desc">Natural language health queries with intelligent responses, medicine cards, and suggestions.</div>
+        </div>
+    </div>
+
+    <footer id="medicalDisclaimerFooter" class="medical-disclaimer-footer">
+        <strong>Medical Disclaimer:</strong> MediMind by HealSync Technologies provides general medicine reference information, reminders, and nutrition support for informational purposes only. It is not a substitute for professional medical advice, diagnosis, or treatment. Always confirm dosing, interactions, and scanned prescription results with a licensed physician or pharmacist. In an emergency, call your local emergency number immediately.
+    </footer>
+</div>
+
+
+<!-- Sign in / sign up modal -->
+<div id="authModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-box">
+        <button class="modal-close" type="button" aria-label="Close" onclick="closeAuthModal()">&times;</button>
+        <h2 id="authTitle">Sign in</h2>
+        <div class="modal-sub" id="authSub">Sync your reminders across devices and keep your scan history.</div>
+        <div id="authMsg"></div>
+        <form onsubmit="submitAuth(event)" autocomplete="on">
+            <div class="form-group hidden" id="authNameGroup">
+                <label class="form-label" for="authName">Your name</label>
+                <input type="text" id="authName" class="form-input" autocomplete="name" placeholder="e.g., Anusha">
+            </div>
+            <div class="form-group" id="authEmailGroup">
+                <label class="form-label" for="authEmail">Email</label>
+                <input type="email" id="authEmail" class="form-input" autocomplete="email" placeholder="you@example.com">
+            </div>
+            <div class="form-group" id="authPassGroup">
+                <label class="form-label" for="authPass" id="authPassLabel">Password</label>
+                <input type="password" id="authPass" class="form-input" autocomplete="current-password" placeholder="At least 8 characters">
+            </div>
+            <button class="btn btn-primary" type="submit" id="authSubmit" style="width:100%;">Sign in</button>
+        </form>
+        <div style="display:flex; justify-content:space-between; margin-top:14px;">
+            <button class="link-btn" type="button" id="authToggle" onclick="toggleAuthMode()">New here? Create an account</button>
+            <button class="link-btn" type="button" id="authForgot" onclick="forgotPassword()">Forgot password?</button>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='vendor/supabase.js') }}"></script>
+<script>
+// Small reusable line-icon set (matches the .icon CSS class) used throughout
+// dynamically-generated content, so results don't fall back to emoji.
+const ICONS = {
+    pill: '<svg class="icon" viewBox="0 0 24 24"><path d="M10.5 20.5 3.5 13.5a5 5 0 1 1 7-7l7 7a5 5 0 1 1-7 7Z"/><path d="M8.5 8.5 15.5 15.5"/></svg>',
+    dose: '<svg class="icon" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M6 12h12"/></svg>',
+    warning: '<svg class="icon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.01"/></svg>',
+    shield: '<svg class="icon" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/></svg>',
+    clock: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+    target: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".5" fill="currentColor"/></svg>',
+    block: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>',
+    check: '<svg class="icon" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg>',
+    leaf: '<svg class="icon" viewBox="0 0 24 24"><path d="M12 21c-4-3-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-3 8-7 11Z"/><path d="M12 13v-3M12 10c0-2 1.5-3 3-3"/></svg>',
+    pin: '<svg class="icon" viewBox="0 0 24 24"><path d="M12 22s7-7.4 7-12.5A7 7 0 0 0 5 9.5C5 14.6 12 22 12 22Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    pharmacy: '<svg class="icon" viewBox="0 0 24 24"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/></svg>',
+    hospital: '<svg class="icon" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M12 8v6M9 11h6"/></svg>',
+    phone: '<svg class="icon" viewBox="0 0 24 24"><path d="M6 3h3l1.5 5L8 9.5a11 11 0 0 0 6.5 6.5L16 14l5 1.5v3a2 2 0 0 1-2 2C10.5 20.5 3.5 13.5 3.5 5a2 2 0 0 1 2-2Z"/></svg>',
+    calendar: '<svg class="icon" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2v4M15 2v4M5 9h14"/></svg>',
+    bell: '<svg class="icon" viewBox="0 0 24 24"><path d="M10 21a2 2 0 0 0 4 0M6 8a6 6 0 1 1 12 0c0 4 1.5 6 2 6.5H4C4.5 14 6 12 6 8Z"/></svg>',
+    trash: '<svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/></svg>',
+    plus: '<svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+};
+
+// Set today's date as default
+document.getElementById('reminderStartDate').value = new Date().toISOString().split('T')[0];
+
+// Toast notifications (replaces jarring alert() popups)
+function toast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = `toast ${type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : ''}`;
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+    }, 3800);
+}
+
+// Tab Switching
+function switchTab(tab) {
+    // Update tab buttons
+    document.querySelectorAll('.main-tabs .tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    // Hide all tab contents
+    ['medicineTab', 'reminderTab', 'scheduleTab', 'conflictTab', 'dietTab', 'locationTab', 'accountTab'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+    });
+    
+    // Show selected tab
+    document.getElementById(tab + 'Tab').classList.remove('hidden');
+
+    if (tab === 'schedule') {
+        renderSchedule();
+    }
+    if (tab === 'account') {
+        renderAccount();
+    }
+}
+
+function switchMedicineSubtab(mode) {
+    document.getElementById('subtabSearchBtn').classList.toggle('active', mode === 'search');
+    document.getElementById('subtabScanBtn').classList.toggle('active', mode === 'scan');
+    document.getElementById('medicineSearchPanel').classList.toggle('hidden', mode !== 'search');
+    document.getElementById('medicineScanPanel').classList.toggle('hidden', mode !== 'scan');
+}
+
+function switchLocation(type) {
+    document.querySelectorAll('#locationTab .tabs .tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    if (type === 'pharmacy') {
+        document.getElementById('pharmacySection').classList.remove('hidden');
+        document.getElementById('hospitalSection').classList.add('hidden');
+    } else {
+        document.getElementById('pharmacySection').classList.add('hidden');
+        document.getElementById('hospitalSection').classList.remove('hidden');
+    }
+}
+
+// Renders a full medicine info card into any target element (shared by text search + OCR scan)
+function renderMedicineCard(med) {
+    const conditions = Array.isArray(med.conditions) ? med.conditions : [];
+    const conflicts = Array.isArray(med.conflicts_with) ? med.conflicts_with : [];
+    return `
+        <div class="medicine-card">
+            <div class="medicine-name">${escapeHtml(med.name)}</div>
+            <div class="medicine-generic">${escapeHtml(med.generic_name)}</div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <span class="badge badge-info">${escapeHtml(med.category)}</span>
+                ${med.prescription_required ? '<span class="badge badge-warning">Prescription Required</span>' : '<span class="badge badge-success">OTC Available</span>'}
+                ${med.verified ? '<span class="badge badge-success">Verified Clinical Profile</span>' : '<span class="badge badge-warning">Limited Clinical Data</span>'}
+                ${med.market ? `<span class="badge badge-info">${escapeHtml(med.market)}</span>` : ''}
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">${ICONS.pill}Medical Uses</div>
+                <div class="info-value">${escapeHtml(med.uses)}</div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">${ICONS.dose}Dosage</div>
+                <div class="info-value">${escapeHtml(med.dosage)}</div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">${ICONS.warning}Side Effects</div>
+                <div class="info-value">${escapeHtml(med.side_effects)}</div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">${ICONS.shield}Precautions</div>
+                <div class="info-value">${escapeHtml(med.precautions)}</div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">${ICONS.clock}Timing</div>
+                <div class="info-value">${escapeHtml(med.frequency)} - ${escapeHtml(med.timing)}</div>
+            </div>
+
+            ${conditions.length > 0 ? `
+            <div class="info-item">
+                <div class="info-label">${ICONS.target}Treats Conditions</div>
+                <div class="info-value">
+                    ${conditions.map(c => `<span class="badge badge-info">${escapeHtml(c)}</span>`).join('')}
+                </div>
+            </div>
+            ` : ''}
+
+            ${conflicts.length > 0 ? `
+            <div class="info-item" style="border-left-color: var(--danger);">
+                <div class="info-label" style="color: var(--danger);">${ICONS.block}May Conflict With</div>
+                <div class="info-value">
+                    ${conflicts.map(c => `<span class="badge badge-danger">${escapeHtml(c)}</span>`).join('')}
+                </div>
+            </div>
+            ` : ''}
+        </div>
+
+        <button class="btn-outline" style="margin-top: 14px;" onclick="quickAddReminder('${escapeHtml(med.name).replace(/'/g, "\\'")}')">${ICONS.clock}Set Reminder for ${escapeHtml(med.name)}</button>
+    `;
+}
+
+function quickSearchMedicine(name) {
+    document.getElementById('medicineInput').value = name;
+    analyzeMedicine();
+}
+
+// Medicine Analysis (text search)
+async function analyzeMedicine() {
+    const medicine = document.getElementById('medicineInput').value.trim();
+    if (!medicine) {
+        toast('Please enter a medicine name', 'error');
+        return;
+    }
+    
+    const btn = document.getElementById('analyzeBtnText');
+    const loader = document.getElementById('analyzeLoader');
+    btn.classList.add('hidden');
+    loader.classList.remove('hidden');
+    
+    try {
+        const response = await fetch('/api/analyze-medicine', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({medicine})
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            document.getElementById('medicineResult').innerHTML = renderMedicineCard(data.medicine);
+            document.getElementById('medicineResult').classList.add('active');
+        } else {
+            document.getElementById('medicineResult').innerHTML = `
+                <div class="info-item" style="border-left-color: var(--danger);">
+                    <div class="info-value" style="color: var(--danger);">${data.message}</div>
+                </div>
+            `;
+            document.getElementById('medicineResult').classList.add('active');
+        }
+    } catch (error) {
+        toast('Error analyzing medicine. Please try again.', 'error');
+    } finally {
+        btn.classList.remove('hidden');
+        loader.classList.add('hidden');
+    }
+}
+
+// Photo Scan (real OCR — supports multi-medicine prescription candidates with confirm/dismiss)
+let selectedScanImageData = null;
+let scanCandidatesState = [];
+
+function handleScanFileSelect(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        selectedScanImageData = e.target.result;
+        const preview = document.getElementById('scanPreviewImg');
+        preview.src = selectedScanImageData;
+        preview.classList.remove('hidden');
+        document.getElementById('scanBtn').disabled = false;
+        document.getElementById('scanOcrResult').innerHTML = '';
+        scanCandidatesState = [];
+    };
+    reader.readAsDataURL(file);
+}
+
+function renderScanCandidates(data) {
+    const ocrBox = document.getElementById('scanOcrResult');
+    let html = `<div class="ocr-text-box">${escapeHtml(data.raw_text || '(no text detected)')}</div>`;
+
+    if (data.unreadable || !scanCandidatesState.length) {
+        html += `
+            <div class="info-item" style="border-left-color: var(--warn); margin-top: 10px;">
+                <div class="info-value">${escapeHtml(data.message || 'Text could not be read reliably. Please try a clearer photo or search by name.')}</div>
+            </div>
+        `;
+        ocrBox.innerHTML = html;
+        renderConfirmedScanMedicines();
+        return;
+    }
+
+    if (data.ocr_warning) {
+        html += `<div class="scan-warning-banner"><strong>Verify carefully:</strong> ${escapeHtml(data.ocr_warning)}</div>`;
+    }
+
+    html += `<div style="margin-top: 12px; font-weight: 700; font-size: 13px; color: var(--ink);">Detected candidate medicines (${scanCandidatesState.length}) — confirm or dismiss each:</div>`;
+    html += `<div class="scan-candidate-list">`;
+    scanCandidatesState.forEach((cand, idx) => {
+        const med = cand.medicine || {};
+        const conf = (cand.confidence || 'low').toLowerCase();
+        const pct = typeof cand.confidence_score === 'number' ? `${Math.round(cand.confidence_score * 100)}%` : '';
+        const confText = conf === 'high' ? `High confidence ${pct}` : conf === 'medium' ? `Medium confidence ${pct}` : `Low confidence — verify ${pct}`;
+        const statusClass = cand.status === 'confirmed' ? 'confirmed' : cand.status === 'dismissed' ? 'dismissed' : '';
+        html += `
+            <div class="scan-candidate-card ${statusClass}" id="scanCand_${idx}">
+                <div style="flex:1; min-width: 200px;">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <strong style="font-size:14.5px; color:var(--ink);">${escapeHtml(med.name || cand.matched_from_text)}</strong>
+                        <span class="confidence-badge confidence-${escapeHtml(conf)}">${escapeHtml(confText)}</span>
+                        ${med.verified ? '<span class="badge badge-success" style="margin:0; padding:3px 8px; font-size:11px;">Verified profile</span>' : '<span class="badge badge-warning" style="margin:0; padding:3px 8px; font-size:11px;">Limited clinical data</span>'}
+                    </div>
+                    <div style="font-size:12px; color:var(--ink-soft); margin-top:4px;">
+                        ${escapeHtml(med.generic_name || '')}${cand.line_text ? ` · OCR line: "${escapeHtml(cand.line_text)}"` : ''}
+                    </div>
+                </div>
+                <div style="display:flex; gap:6px; align-items:center;">
+                    ${cand.status === 'confirmed'
+                        ? `<span style="font-size:12px; font-weight:700; color:var(--safe); margin-right:4px;">Confirmed</span>
+                           <button class="btn-outline" type="button" style="padding:5px 10px; font-size:12px;" onclick="dismissScanCandidate(${idx})">Dismiss</button>`
+                        : cand.status === 'dismissed'
+                        ? `<span style="font-size:12px; color:var(--ink-soft); margin-right:4px;">Dismissed</span>
+                           <button class="btn-outline" type="button" style="padding:5px 10px; font-size:12px;" onclick="confirmScanCandidate(${idx})">Restore</button>`
+                        : `<button class="btn-outline" type="button" style="padding:6px 12px; font-size:12px; border-color:var(--safe); color:var(--safe);" onclick="confirmScanCandidate(${idx})">${ICONS.check}Confirm</button>
+                           <button class="btn-outline" type="button" style="padding:6px 12px; font-size:12px; border-color:var(--danger); color:var(--danger);" onclick="dismissScanCandidate(${idx})">Dismiss</button>`
+                    }
+                </div>
+            </div>
+        `;
+    });
+    html += `</div>`;
+    ocrBox.innerHTML = html;
+    renderConfirmedScanMedicines();
+}
+
+function confirmScanCandidate(idx) {
+    if (!scanCandidatesState[idx]) return;
+    scanCandidatesState[idx].status = 'confirmed';
+    renderScanCandidates(window._lastScanData || {raw_text: ''});
+    toast(`Confirmed: ${scanCandidatesState[idx].medicine.name}`, 'success');
+}
+
+function dismissScanCandidate(idx) {
+    if (!scanCandidatesState[idx]) return;
+    scanCandidatesState[idx].status = 'dismissed';
+    renderScanCandidates(window._lastScanData || {raw_text: ''});
+}
+
+function renderConfirmedScanMedicines() {
+    const resultEl = document.getElementById('medicineResult');
+    const confirmed = scanCandidatesState.filter(c => c.status === 'confirmed' && c.medicine);
+    if (!confirmed.length) {
+        resultEl.innerHTML = '';
+        resultEl.classList.remove('active');
+        return;
+    }
+    let html = '';
+    if (confirmed.length >= 2) {
+        const namesJson = JSON.stringify(confirmed.map(c => c.medicine.name).join(', '));
+        html += `
+            <div class="info-item" style="border-left-color: var(--primary); margin-bottom: 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div class="info-value"><strong>${confirmed.length} medicines confirmed</strong> — check if they interact safely.</div>
+                <button class="btn-outline" type="button" onclick='checkConfirmedConflicts(${namesJson})'>${ICONS.warning}Check Conflicts</button>
+            </div>
+        `;
+    }
+    confirmed.forEach(c => {
+        html += `<div style="margin-bottom: 22px;">${renderMedicineCard(c.medicine)}</div>`;
+    });
+    resultEl.innerHTML = html;
+    resultEl.classList.add('active');
+}
+
+function checkConfirmedConflicts(namesCsv) {
+    switchTabProgrammatic('conflict');
+    document.getElementById('conflictInput').value = namesCsv;
+    checkConflicts();
+}
+
+async function scanMedicineImage() {
+    if (!selectedScanImageData) {
+        toast('Please choose a photo first', 'error');
+        return;
+    }
+
+    const btnText = document.getElementById('scanBtnText');
+    const loader = document.getElementById('scanLoader');
+    const scanBtn = document.getElementById('scanBtn');
+    btnText.classList.add('hidden');
+    loader.classList.remove('hidden');
+    scanBtn.disabled = true;
+
+    try {
+        const response = await fetch('/api/scan-medicine', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({image: selectedScanImageData})
+        });
+        const data = await response.json();
+
+        if (!data.success) {
+            document.getElementById('scanOcrResult').innerHTML = `
+                <div class="info-item" style="border-left-color: var(--danger); margin-top: 14px;">
+                    <div class="info-value" style="color: var(--danger);">${escapeHtml(data.message)}</div>
+                </div>
+            `;
+            toast(data.message, 'error');
+            return;
+        }
+
+        const candidateNames = Array.isArray(data.candidates) && data.candidates.length
+            ? data.candidates.map(c => c.medicine && c.medicine.name).filter(Boolean).join(', ')
+            : (data.matched && data.medicine ? data.medicine.name : null);
+
+        logScan({
+            matched: !!data.matched,
+            medicine_name: candidateNames,
+            matched_from_text: data.matched ? data.matched_from_text : null,
+            raw_text: data.raw_text || ''
+        });
+
+        // Multi-medicine candidate flow
+        if (Array.isArray(data.candidates)) {
+            window._lastScanData = data;
+            scanCandidatesState = data.candidates.map(c => ({...c, status: 'pending'}));
+            renderScanCandidates(data);
+            if (scanCandidatesState.length > 0) {
+                toast(`Found ${scanCandidatesState.length} candidate medicine(s) — please confirm`, 'info');
+            } else if (data.unreadable) {
+                toast('Text in photo is unreadable — try a clearer photo', 'error');
+            }
+            return;
+        }
+
+        // Legacy single-medicine payload fallback
+        let ocrHtml = `
+            <div class="ocr-text-box">${escapeHtml(data.raw_text || '(no text detected)')}</div>
+        `;
+
+        if (data.matched) {
+            ocrHtml += `<div style="margin-top: 10px; font-size: 13px; color: var(--safe); font-weight: 600; display:flex; align-items:center; gap:6px;">${ICONS.check}Matched from text: "${escapeHtml(data.matched_from_text)}"</div>`;
+            document.getElementById('scanOcrResult').innerHTML = ocrHtml;
+            document.getElementById('medicineResult').innerHTML = renderMedicineCard(data.medicine);
+            document.getElementById('medicineResult').classList.add('active');
+            toast(`Identified: ${data.medicine.name}`, 'success');
+        } else {
+            ocrHtml += `
+                <div class="info-item" style="border-left-color: var(--warn); margin-top: 10px;">
+                    <div class="info-value">${escapeHtml(data.message)}</div>
+                </div>
+            `;
+            document.getElementById('scanOcrResult').innerHTML = ocrHtml;
+        }
+    } catch (error) {
+        toast('Error scanning image. Please try again.', 'error');
+    } finally {
+        btnText.classList.remove('hidden');
+        loader.classList.add('hidden');
+        scanBtn.disabled = false;
+    }
+}
+
+// Generate Reminders
+async function generateReminders() {
+    const medicine = document.getElementById('reminderMedicine').value.trim();
+    const duration = document.getElementById('reminderDuration').value;
+    const startDate = document.getElementById('reminderStartDate').value;
+    
+    if (!medicine || !duration || !startDate) {
+        toast('Please fill in all fields', 'error');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/get-reminders', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({medicine, duration, start_date: startDate})
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            let html = `
+                <div class="info-item" style="border-left-color: var(--safe);">
+                    <div class="info-label">${ICONS.calendar}Reminder Schedule Generated &amp; Saved</div>
+                    <div class="info-value">
+                        <strong>${data.medicine}</strong><br>
+                        ${data.total_doses} doses over ${data.duration_days} days<br>
+                        Frequency: ${data.frequency}<br>
+                        Timing: ${data.timing}
+                    </div>
+                </div>
+                <div style="font-size: 13px; color: var(--safe); margin: 10px 0; font-weight: 600; display:flex; align-items:center; gap:6px;">${ICONS.check}Added to "My Schedule" — check that tab to track doses and get live browser alerts.</div>
+                <div class="reminder-list">
+            `;
+            
+            data.reminders.forEach(r => {
+                html += `
+                    <div class="reminder-item">
+                        <div class="reminder-time">${r.time}</div>
+                        <div class="reminder-details">
+                            <div class="reminder-medicine">${r.day} - ${r.date}</div>
+                            <div class="reminder-instruction">${r.instruction}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            document.getElementById('reminderResult').innerHTML = html;
+            document.getElementById('reminderResult').classList.add('active');
+
+            saveRemindersToSchedule(data.reminders);
+            toast(`Saved ${data.reminders.length} reminders to My Schedule`, 'success');
+        } else {
+            toast(data.message || 'Could not generate reminders', 'error');
+        }
+    } catch (error) {
+        toast('Error generating reminders. Please try again.', 'error');
+    }
+}
+
+// ============ My Schedule: persistence + real browser notifications ============
+const SCHEDULE_KEY = 'medimind_schedule_v1';
+const scheduledNotificationTimers = [];
+
+function loadSchedule() {
+    try {
+        return JSON.parse(localStorage.getItem(SCHEDULE_KEY)) || [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function persistSchedule(items) {
+    localStorage.setItem(SCHEDULE_KEY, JSON.stringify(items));
+    schedulePush();   // no-op unless signed in (see Cloud section)
+}
+
+function saveRemindersToSchedule(reminders) {
+    const existing = loadSchedule();
+    const newItems = reminders.map(r => ({
+        id: `${r.medicine}-${r.date}-${r.time}`.replace(/\s+/g, '_'),
+        medicine: r.medicine,
+        date: r.date,
+        time: r.time,
+        day: r.day,
+        instruction: r.instruction,
+        datetime_display: r.datetime_display,
+        taken: false
+    }));
+
+    // Avoid duplicate ids if the same schedule is generated twice
+    const existingIds = new Set(existing.map(i => i.id));
+    const merged = existing.concat(newItems.filter(i => !existingIds.has(i.id)));
+    persistSchedule(merged);
+    scheduleAllNotifications();
+}
+
+function quickAddReminder(medicineName) {
+    switchTabProgrammatic('reminder');
+    document.getElementById('reminderMedicine').value = medicineName;
+    toast(`Set duration below, then generate the schedule for ${medicineName}`, 'info');
+}
+
+function switchTabProgrammatic(tab) {
+    document.querySelectorAll('.main-tabs .tab').forEach(t => t.classList.remove('active'));
+    const btn = Array.from(document.querySelectorAll('.main-tabs .tab')).find(b => b.getAttribute('onclick') === `switchTab('${tab}')`);
+    if (btn) btn.classList.add('active');
+    ['medicineTab', 'reminderTab', 'scheduleTab', 'conflictTab', 'dietTab', 'locationTab', 'accountTab'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+    });
+    document.getElementById(tab + 'Tab').classList.remove('hidden');
+}
+
+function toggleTaken(id, checked) {
+    const items = loadSchedule();
+    const item = items.find(i => i.id === id);
+    if (item) item.taken = checked;
+    persistSchedule(items);
+    renderSchedule();
+}
+
+function removeScheduleItem(id) {
+    const items = loadSchedule().filter(i => i.id !== id);
+    persistSchedule(items);
+    renderSchedule();
+}
+
+function clearAllReminders() {
+    if (!confirm('Clear your entire saved medication schedule? This cannot be undone.')) return;
+    persistSchedule([]);
+    scheduledNotificationTimers.forEach(t => clearTimeout(t));
+    renderSchedule();
+    toast('Schedule cleared', 'info');
+}
+
+function parseReminderDateTime(item) {
+    // item.date = 'YYYY-MM-DD', item.time = 'hh:mm AM/PM'
+    const [time, period] = item.time.split(' ');
+    let [hours, minutes] = time.split(':').map(Number);
+    if (period === 'PM' && hours !== 12) hours += 12;
+    if (period === 'AM' && hours === 12) hours = 0;
+    const d = new Date(item.date + 'T00:00:00');
+    d.setHours(hours, minutes, 0, 0);
+    return d;
+}
+
+function renderSchedule() {
+    const items = loadSchedule().sort((a, b) => parseReminderDateTime(a) - parseReminderDateTime(b));
+    const container = document.getElementById('scheduleList');
+
+    if (items.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">${ICONS.calendar}</div>
+                <div>No active reminders yet.</div>
+                <div style="font-size: 13px; margin-top: 6px;">Generate a schedule in the <strong>Reminders</strong> tab and it'll show up here.</div>
+            </div>
+        `;
+        return;
+    }
+
+    const now = new Date();
+    let html = '';
+    items.forEach(item => {
+        const dt = parseReminderDateTime(item);
+        const overdue = !item.taken && dt < now;
+        html += `
+            <div class="schedule-item ${item.taken ? 'taken' : ''} ${overdue ? 'overdue' : ''}">
+                <input type="checkbox" class="schedule-checkbox" ${item.taken ? 'checked' : ''} onchange="toggleTaken('${item.id}', this.checked)">
+                <div class="schedule-details">
+                    <div class="schedule-medicine">${item.medicine} ${item.taken ? '<span class="badge badge-success" style="margin-left:6px;">Taken</span>' : overdue ? '<span class="badge badge-danger" style="margin-left:6px;">Overdue</span>' : ''}</div>
+                    <div class="schedule-time">${item.datetime_display} · ${item.instruction}</div>
+                </div>
+                <button class="btn-outline" style="padding: 6px 12px; font-size: 12px;" onclick="removeScheduleItem('${item.id}')">✕</button>
+            </div>
+        `;
+    });
+    container.innerHTML = html;
+}
+
+// Browser notifications (real Notification API — fires while this tab is open)
+function updateNotifyBanner() {
+    const banner = document.getElementById('notifyBanner');
+    if (!banner) return;
+    if (!('Notification' in window)) {
+        banner.innerHTML = '<div class="info-value" style="margin:0;">Your browser doesn\'t support notifications, but reminders are still saved to My Schedule.</div>';
+    } else if (Notification.permission === 'granted') {
+        banner.style.borderLeftColor = 'var(--safe)';
+        banner.innerHTML = `<div class="info-value" style="margin:0; display:flex; align-items:center; gap:8px;">${ICONS.bell}Notifications enabled — MediMind will alert you when a dose is due (while this tab is open).</div>`;
+    }
+}
+
+function enableNotifications() {
+    if (!('Notification' in window)) {
+        toast('Notifications are not supported in this browser', 'error');
+        return;
+    }
+    Notification.requestPermission().then(permission => {
+        if (permission === 'granted') {
+            toast('Notifications enabled!', 'success');
+            updateNotifyBanner();
+            scheduleAllNotifications();
+        } else {
+            toast('Notification permission denied', 'error');
+        }
+    });
+}
+
+function sendTestNotification() {
+    if (!('Notification' in window)) {
+        toast('Notifications are not supported in this browser', 'error');
+        return;
+    }
+    if (Notification.permission === 'granted') {
+        new Notification('MediMind Reminder', { body: 'This is a test — real reminders will look just like this.' });
+        toast('Test notification sent', 'success');
+    } else if (Notification.permission !== 'denied') {
+        Notification.requestPermission().then(p => {
+            if (p === 'granted') sendTestNotification();
+        });
+    } else {
+        toast('Notifications are blocked in your browser settings', 'error');
+    }
+}
+
+function scheduleAllNotifications() {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+    // Clear previously scheduled timers to avoid duplicates
+    scheduledNotificationTimers.forEach(t => clearTimeout(t));
+    scheduledNotificationTimers.length = 0;
+
+    const now = new Date();
+    const items = loadSchedule().filter(i => !i.taken);
+
+    items.forEach(item => {
+        const dt = parseReminderDateTime(item);
+        const msUntil = dt - now;
+        // Only schedule notifications within the next 12 hours (setTimeout isn't reliable for
+        // long delays if the tab stays open, and this keeps the demo responsive)
+        if (msUntil > 0 && msUntil < 12 * 60 * 60 * 1000) {
+            const timer = setTimeout(() => {
+                new Notification('MediMind Reminder', {
+                    body: `Time to take ${item.medicine} — ${item.instruction}`
+                });
+            }, msUntil);
+            scheduledNotificationTimers.push(timer);
+        }
+    });
+}
+
+// Check Conflicts
+async function checkConflicts() {
+    const input = document.getElementById('conflictInput').value.trim();
+    if (!input) {
+        toast('Please enter at least 2 medicine names', 'error');
+        return;
+    }
+    
+    const medicines = input.split(',').map(m => m.trim());
+    
+    try {
+        const response = await fetch('/api/check-conflicts', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({medicines})
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            let html = `
+                <div class="info-item">
+                    <div class="info-label">Medicines Checked</div>
+                    <div class="info-value">
+                        ${data.medicines_checked.map(m => `<span class="badge badge-info">${m}</span>`).join('')}
+                    </div>
+                </div>
+            `;
+            
+            if (data.conflicts.length > 0) {
+                html += `<h3 style="margin: 20px 0 12px; color: var(--danger); display:flex; align-items:center; gap:7px; font-family: var(--font-display);">${ICONS.warning}Conflicts Detected</h3>`;
+                data.conflicts.forEach(c => {
+                    html += `
+                        <div class="conflict-item">
+                            <div class="conflict-header">
+                                <span class="conflict-severity severity-${c.severity.toLowerCase()}">${c.severity} Risk</span>
+                                <strong>${c.medicine1} + ${c.medicine2}</strong>
+                            </div>
+                            <div style="margin-bottom: 8px;">${c.warning}</div>
+                            <div style="font-size: 13px; color: var(--ink-soft);">${c.recommendation}</div>
+                        </div>
+                    `;
+                });
+            }
+            
+            if (data.safe_combinations.length > 0) {
+                html += `<h3 style="margin: 20px 0 12px; color: var(--safe); display:flex; align-items:center; gap:7px; font-family: var(--font-display);">${ICONS.check}Safe Combinations</h3>`;
+                data.safe_combinations.forEach(combo => {
+                    html += `<div class="safe-item">${ICONS.check}${combo}</div>`;
+                });
+            }
+            
+            if (data.warnings.length > 0) {
+                html += `<h3 style="margin: 20px 0 12px; color: var(--warn); display:flex; align-items:center; gap:7px; font-family: var(--font-display);">${ICONS.shield}General Warnings</h3>`;
+                data.warnings.forEach(w => {
+                    html += `<div class="info-item" style="border-left-color: var(--warn);"><div class="info-value">${w}</div></div>`;
+                });
+            }
+            
+            html += `
+                <div class="info-item" style="background: var(--primary-tint); border-left-color: var(--primary); margin-top: 16px;">
+                    <div class="info-value" style="color: var(--primary);">
+                        <strong>Recommendation:</strong> ${data.recommendation}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('conflictResult').innerHTML = html;
+            document.getElementById('conflictResult').classList.add('active');
+        }
+    } catch (error) {
+        toast('Error checking conflicts. Please try again.', 'error');
+    }
+}
+
+// Get Diet Plan
+async function getDietPlan() {
+    const condition = document.getElementById('dietCondition').value;
+    if (!condition) {
+        toast('Please select a health condition', 'error');
+        return;
+    }
+    
+    try {
+        const [dietResponse, medsResponse] = await Promise.all([
+            fetch('/api/get-diet-plan', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({condition})
+            }),
+            fetch('/api/condition-medicines', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({condition})
+            })
+        ]);
+
+        const data = await dietResponse.json();
+        const medsData = await medsResponse.json();
+        
+        if (data.success) {
+            const plan = data.diet_plan;
+            let html = `
+                <div class="info-item" style="border-left-color: var(--safe);">
+                    <div class="info-label">Diet Plan For</div>
+                    <div class="info-value"><strong style="font-size: 18px;">${data.condition}</strong></div>
+                </div>
+                
+                <div class="diet-section">
+                    <div class="diet-title">${ICONS.check}Foods to Eat</div>
+                    <div class="food-list">
+                        ${plan.foods_to_eat.map(f => `<div class="food-item">${f}</div>`).join('')}
+                    </div>
+                </div>
+                
+                <div class="diet-section">
+                    <div class="diet-title">${ICONS.block}Foods to Avoid</div>
+                    <div class="food-list">
+                        ${plan.foods_to_avoid.map(f => `<div class="food-item avoid-item">${f}</div>`).join('')}
+                    </div>
+                </div>
+                
+                <div class="info-item" style="border-left-color: var(--primary);">
+                    <div class="info-label">${ICONS.shield}Health Tips</div>
+                    <div class="info-value">${plan.tips}</div>
+                </div>
+            `;
+
+            if (medsData.success && medsData.medicines.length > 0) {
+                html += `
+                    <div class="diet-section">
+                        <div class="diet-title">${ICONS.pill}Commonly Used Medicines</div>
+                        <div class="info-grid">
+                            ${medsData.medicines.map(m => `
+                                <div class="info-item">
+                                    <div class="info-label">${m.name}${m.prescription_required ? ' <span class="badge badge-warning" style="margin-left:4px;">Rx</span>' : ''}</div>
+                                    <div class="info-value">${m.dosage}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div style="font-size: 12px; color: var(--ink-soft); margin-top: 8px;">${medsData.disclaimer}</div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('dietResult').innerHTML = html;
+            document.getElementById('dietResult').classList.add('active');
+        } else {
+            toast(data.message || 'Diet plan not available', 'error');
+        }
+    } catch (error) {
+        toast('Error getting diet plan. Please try again.', 'error');
+    }
+}
+
+async function getCurrentLocation(callback, errorCallback) {
+    if (!navigator.geolocation) {
+        errorCallback('Geolocation not supported');
+        return;
+    }
+    
+    navigator.geolocation.getCurrentPosition(
+        (position) => callback({lat: position.coords.latitude, lng: position.coords.longitude}),
+        (error) => {
+            let msg;
+            switch(error.code) {
+                case error.PERMISSION_DENIED: msg = 'Location access denied.'; break;
+                case error.POSITION_UNAVAILABLE: msg = 'Location unavailable.'; break;
+                default: msg = 'Location error.';
+            }
+            errorCallback(msg);
+        },
+        {timeout: 10000, enableHighAccuracy: true}
+    );
+}
+
+// Grabs GPS coordinates and stashes them on the location input so resolveLocation() can use them
+function useGpsFor(type) {
+    const inputId = type === 'pharmacy' ? 'pharmacyLocationInput' : 'hospitalLocationInput';
+    const input = document.getElementById(inputId);
+
+    if (!navigator.geolocation) {
+        toast('Geolocation is not supported in this browser', 'error');
+        return;
+    }
+
+    toast('Getting your location...', 'info');
+    navigator.geolocation.getCurrentPosition(
+        (position) => {
+            input.value = 'Using your current location';
+            input.dataset.lat = position.coords.latitude;
+            input.dataset.lng = position.coords.longitude;
+            toast('Location captured', 'success');
+        },
+        () => {
+            toast('Could not access your location. Try typing a city/area instead.', 'error');
+        },
+        {timeout: 10000, enableHighAccuracy: true}
+    );
+}
+
+// Resolves either GPS coords (if "Use My Location" was clicked) or a typed place name
+// (via free geocoding) into {lat, lng}. Returns null if neither is available, in which
+// case the backend falls back to curated sample data.
+async function resolveLocation(inputId) {
+    const input = document.getElementById(inputId);
+
+    if (input.dataset.lat && input.dataset.lng) {
+        return {lat: parseFloat(input.dataset.lat), lng: parseFloat(input.dataset.lng)};
+    }
+
+    const query = input.value.trim();
+    if (!query) return null;
+
+    try {
+        const resp = await fetch('/api/geocode', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({query})
+        });
+        const data = await resp.json();
+        if (data.success) {
+            return {lat: data.lat, lng: data.lng, label: data.display_name};
+        }
+        toast(data.message, 'error');
+        return null;
+    } catch (e) {
+        toast('Location lookup failed. Check your connection and try again.', 'error');
+        return null;
+    }
+}
+
+async function testLiveConnection() {
+    const btn = document.getElementById('testConnectionBtn');
+    const resultDiv = document.getElementById('connectionTestResult');
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = 'Testing…';
+    btn.disabled = true;
+    resultDiv.innerHTML = '';
+
+    try {
+        const response = await fetch('/api/location-diagnostics');
+        const data = await response.json();
+
+        const checkLabels = {
+            nominatim_geocoding: 'Geocoding (typed location search)',
+            overpass_main: 'Live pharmacy/hospital data (main server)',
+            overpass_mirror: 'Live pharmacy/hospital data (backup server)',
+            google_places: 'Google Places (optional upgrade)'
+        };
+
+        let html = `<div class="info-item" style="border-left-color: ${data.checks.overpass_main.reachable || data.checks.overpass_mirror.reachable ? 'var(--safe)' : 'var(--danger)'}; margin-bottom: 16px;">
+            <div class="info-value" style="font-weight: 600;">${data.summary}</div>
+        </div>`;
+
+        for (const [key, label] of Object.entries(checkLabels)) {
+            const check = data.checks[key];
+            if (!check) continue;
+            const badge = check.reachable === true
+                ? '<span class="badge badge-success" style="margin:0;">Reachable</span>'
+                : check.reachable === false
+                ? '<span class="badge badge-danger" style="margin:0;">Unreachable</span>'
+                : '<span class="badge badge-info" style="margin:0;">Info</span>';
+            html += `
+                <div class="info-item" style="margin-bottom: 8px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                    <div class="info-value"><strong>${label}:</strong> ${check.detail}</div>
+                    ${badge}
+                </div>
+            `;
+        }
+
+        resultDiv.innerHTML = html;
+        toast(data.checks.overpass_main.reachable || data.checks.overpass_mirror.reachable ? 'Live data should work!' : 'No live source reachable right now', data.checks.overpass_main.reachable || data.checks.overpass_mirror.reachable ? 'success' : 'error');
+    } catch (error) {
+        resultDiv.innerHTML = `<div class="info-item" style="border-left-color: var(--danger);"><div class="info-value" style="color: var(--danger);">Could not reach the diagnostics endpoint itself. Is the server running?</div></div>`;
+    } finally {
+        btn.innerHTML = originalHTML;
+        btn.disabled = false;
+    }
+}
+
+function sourceBadgeHtml(source) {
+    const isLive = !!(source && source.includes('Live'));
+    return `<div class="source-badge ${isLive ? 'source-live' : 'source-demo'}"><span class="source-dot"></span>${isLive ? 'Live results' : 'Sample data'} — ${source}</div>`;
+}
+
+// Find Pharmacies
+async function findPharmacies() {
+    const medicine = document.getElementById('pharmacyMedicine').value.trim();
+    const resultDiv = document.getElementById('pharmacyResult');
+    const btnText = document.getElementById('pharmacyBtnText');
+    const loader = document.getElementById('pharmacyLoader');
+
+    btnText.classList.add('hidden');
+    loader.classList.remove('hidden');
+    resultDiv.innerHTML = '<div style="text-align:center;padding:40px"><div class="loading" style="margin:0 auto 20px"></div><div>Finding pharmacies near you...</div></div>';
+    resultDiv.classList.add('active');
+
+    try {
+        const loc = await resolveLocation('pharmacyLocationInput');
+        const body = {medicine};
+        if (loc) { body.lat = loc.lat; body.lng = loc.lng; }
+
+        const response = await fetch('/api/nearby-pharmacies', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+        });
+        const data = await response.json();
+
+        let html = sourceBadgeHtml(data.source);
+        html += `<div class="info-item" style="border-left-color: var(--primary); margin-bottom:16px;"><div class="info-value">${data.message}</div></div>`;
+
+        data.pharmacies.forEach(p => {
+            html += `
+                <div class="location-card">
+                    <div class="location-header">
+                        <div class="location-name">${ICONS.pharmacy}${p.name}</div>
+                        <div class="location-distance">${p.distance}</div>
+                    </div>
+                    <div class="location-details">
+                        <div>${ICONS.pin}${p.address}</div>
+                        <div>${ICONS.phone}${p.phone}</div>
+                        <div>${ICONS.clock}${p.hours}</div>
+                    </div>
+                </div>
+            `;
+        });
+
+        resultDiv.innerHTML = html;
+    } catch (error) {
+        resultDiv.innerHTML = '<div class="info-item" style="border-left-color: var(--danger);"><div class="info-value" style="color: var(--danger);">Network error. Please try again.</div></div>';
+    } finally {
+        btnText.classList.remove('hidden');
+        loader.classList.add('hidden');
+    }
+}
+
+async function findHospitals() {
+    const condition = document.getElementById('hospitalCondition').value.trim();
+    const severity = document.getElementById('hospitalSeverity').value;
+    const resultDiv = document.getElementById('hospitalResult');
+    const btnText = document.getElementById('hospitalBtnText');
+    const loader = document.getElementById('hospitalLoader');
+
+    btnText.classList.add('hidden');
+    loader.classList.remove('hidden');
+    resultDiv.innerHTML = '<div style="text-align:center;padding:40px"><div class="loading" style="margin:0 auto 20px"></div><div>Finding healthcare facilities...</div></div>';
+    resultDiv.classList.add('active');
+
+    try {
+        const loc = await resolveLocation('hospitalLocationInput');
+        const body = {condition, severity};
+        if (loc) { body.lat = loc.lat; body.lng = loc.lng; }
+
+        const response = await fetch('/api/nearby-hospitals', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+        });
+        const data = await response.json();
+
+        let html = sourceBadgeHtml(data.source);
+        html += `
+            <div class="info-item" style="border-left-color: ${data.is_emergency ? 'var(--danger)' : 'var(--safe)'}; margin-bottom:16px;">
+                <div class="info-value" style="color: ${data.is_emergency ? 'var(--danger)' : 'var(--ink)'}; font-weight: 600;">
+                    ${data.message}
+                </div>
+            </div>
+        `;
+
+        data.hospitals.forEach(h => {
+            html += `
+                <div class="location-card" style="border-left-color: ${h.emergency ? 'var(--danger)' : 'var(--safe)'};">
+                    <div class="location-header">
+                        <div class="location-name">${ICONS.hospital}${h.name}</div>
+                        <div class="location-distance">${h.distance}</div>
+                    </div>
+                    <div class="location-details">
+                        <div>${ICONS.pin}${h.type || 'Healthcare Facility'}</div>
+                        <div>${ICONS.phone}${h.phone}</div>
+                        ${h.emergency ? '<div class="emergency-badge">24/7 EMERGENCY</div>' : ''}
+                    </div>
+                </div>
+            `;
+        });
+
+        resultDiv.innerHTML = html;
+    } catch (error) {
+        resultDiv.innerHTML = '<div class="info-item" style="border-left-color: var(--danger);"><div class="info-value" style="color: var(--danger);">Network error. Please try again.</div></div>';
+    } finally {
+        btnText.classList.remove('hidden');
+        loader.classList.add('hidden');
+    }
+}
+
+// AI Assistant
+async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const query = input.value.trim();
+    
+    if (!query) return;
+    
+    // Add user message
+    const chatMessages = document.getElementById('chatMessages');
+    chatMessages.innerHTML += `
+        <div class="message">
+            <div class="message-user">${escapeHtml(query)}</div>
+        </div>
+    `;
+    
+    input.value = '';
+    const typingId = 'typing_' + Date.now();
+    chatMessages.innerHTML += `
+        <div class="message" id="${typingId}">
+            <div class="message-ai" style="color: var(--ink-soft); font-style: italic;">Thinking…</div>
+        </div>
+    `;
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    
+    try {
+        const response = await fetch('/api/ai-assistant', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({query})
+        });
+        
+        const data = await response.json();
+        const typingEl = document.getElementById(typingId);
+        if (typingEl) typingEl.remove();
+        
+        if (data.success) {
+            let aiMessage = `
+                <div class="message">
+                    <div class="message-ai">
+                        ${escapeHtml(data.response)}
+            `;
+
+            if (data.medicines && data.medicines.length > 0) {
+                aiMessage += `<div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">`;
+                data.medicines.forEach(m => {
+                    aiMessage += `
+                        <div style="background: var(--paper-sunken); border-radius: 8px; padding: 10px 12px; border-left: 3px solid var(--primary);">
+                            <div style="font-weight:600; color: var(--ink); font-size: 13px;">${escapeHtml(m.name)}</div>
+                            <div style="font-size: 12px; color: var(--ink-soft); margin-top: 2px;">${escapeHtml(m.dosage)}</div>
+                        </div>
+                    `;
+                });
+                aiMessage += `</div>`;
+            }
+            
+            if (data.suggestions && data.suggestions.length > 0) {
+                aiMessage += `
+                    <div class="message-suggestions">
+                        ${data.suggestions.map(s => `<button class="suggestion-btn" onclick="document.getElementById('chatInput').value='${escapeHtml(s).replace(/'/g, "\\'")}'; sendMessage();">${escapeHtml(s)}</button>`).join('')}
+                    </div>
+                `;
+            }
+            
+            aiMessage += '</div></div>';
+            chatMessages.innerHTML += aiMessage;
+        } else if (data.response) {
+            chatMessages.innerHTML += `
+                <div class="message">
+                    <div class="message-ai">${escapeHtml(data.response)}</div>
+                </div>
+            `;
+        }
+    } catch (error) {
+        const typingEl = document.getElementById(typingId);
+        if (typingEl) typingEl.remove();
+        chatMessages.innerHTML += `
+            <div class="message">
+                <div class="message-ai">Sorry, I encountered an error. Please try again.</div>
+            </div>
+        `;
+    }
+    
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+
+// ============ Accounts + cloud sync (Supabase) ============
+// Everything here is OPTIONAL: if the server has no SUPABASE_URL / SUPABASE_ANON_KEY
+// the Account tab and sign-in button stay hidden and the app works exactly as before
+// (data kept in this browser only). The browser only ever holds the PUBLIC key;
+// Row Level Security in the database restricts each user to their own rows.
+let sb = null;
+let cloudUser = null;
+let cloudIds = new Set();
+let authMode = 'signin';          // 'signin' | 'signup' | 'recovery'
+let pushTimer = null;
+let pushQueue = Promise.resolve();
+
+function escapeHtml(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function initCloud() {
+    try {
+        const res = await fetch('/api/config');
+        const cfg = await res.json();
+        if (!cfg.cloud_enabled || !window.supabase) return;
+        sb = window.supabase.createClient(cfg.supabase_url, cfg.supabase_anon_key);
+        document.getElementById('accountTabBtn').classList.remove('hidden');
+        document.getElementById('authArea').classList.remove('hidden');
+        renderAuthArea();
+        // Callback must not await Supabase calls directly (supabase-js can deadlock) -> defer.
+        sb.auth.onAuthStateChange((event, session) => {
+            setTimeout(() => handleAuthChange(event, session), 0);
+        });
+    } catch (e) {
+        console.warn('Cloud sync unavailable — continuing in local-only mode.', e);
+        sb = null;
+    }
+}
+
+async function handleAuthChange(event, session) {
+    if (event === 'PASSWORD_RECOVERY') {
+        authMode = 'recovery';
+        openAuthModal('recovery');
+        return;
+    }
+    const user = session && session.user ? session.user : null;
+    if (user) {
+        const isNewUser = !cloudUser || cloudUser.id !== user.id;
+        cloudUser = user;
+        renderAuthArea();
+        if (isNewUser) {
+            if (authMode !== 'recovery') closeAuthModal();
+            try {
+                await syncScheduleOnLogin();
+                if (event === 'SIGNED_IN') toast('Signed in — your reminders are synced', 'success');
+            } catch (e) {
+                console.warn('Initial sync failed', e);
+                toast('Signed in, but syncing failed. Your data is safe on this device.', 'error');
+            }
+            if (!document.getElementById('accountTab').classList.contains('hidden')) renderAccount();
+        }
+    } else {
+        const hadUser = !!cloudUser;
+        cloudUser = null;
+        cloudIds = new Set();
+        renderAuthArea();
+        if (hadUser || event === 'SIGNED_OUT') {
+            // Shared-computer safety: don't leave the previous person's schedule behind.
+            localStorage.removeItem(SCHEDULE_KEY);
+            scheduledNotificationTimers.forEach(t => clearTimeout(t));
+            scheduledNotificationTimers.length = 0;
+            renderSchedule();
+        }
+        if (!document.getElementById('accountTab').classList.contains('hidden')) renderAccount();
+    }
+}
+
+function renderAuthArea() {
+    const area = document.getElementById('authArea');
+    const note = document.getElementById('scheduleSyncNote');
+    if (!sb) return;
+    if (cloudUser) {
+        area.innerHTML = `<span class="auth-chip" title="${escapeHtml(cloudUser.email)}">${escapeHtml(cloudUser.email)}</span>
+            <button class="btn-outline" style="padding:6px 12px; font-size:12px;" onclick="signOut()">Sign out</button>`;
+        if (note) note.textContent = 'Synced to your account — available on all your devices';
+    } else {
+        area.innerHTML = `<button class="btn-outline" style="padding:6px 14px; font-size:12.5px;" onclick="openAuthModal('signin')">Sign in / Sign up</button>`;
+        if (note) note.textContent = 'Saved on this device — sign in to sync across devices';
+    }
+}
+
+// ---- auth modal ----
+function openAuthModal(mode) {
+    authMode = mode || 'signin';
+    applyAuthMode();
+    document.getElementById('authMsg').innerHTML = '';
+    document.getElementById('authModal').classList.remove('hidden');
+    setTimeout(() => {
+        const f = document.getElementById(authMode === 'recovery' ? 'authPass' : 'authEmail');
+        if (f) f.focus();
+    }, 50);
+}
+function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
+function toggleAuthMode() { authMode = authMode === 'signin' ? 'signup' : 'signin'; applyAuthMode(); document.getElementById('authMsg').innerHTML = ''; }
+
+function applyAuthMode() {
+    const m = authMode;
+    document.getElementById('authTitle').textContent = m === 'signup' ? 'Create your account' : m === 'recovery' ? 'Choose a new password' : 'Sign in';
+    document.getElementById('authSub').textContent = m === 'recovery' ? 'Enter a new password for your account.' : 'Sync your reminders across devices and keep your scan history.';
+    document.getElementById('authSubmit').textContent = m === 'signup' ? 'Create account' : m === 'recovery' ? 'Update password' : 'Sign in';
+    document.getElementById('authToggle').textContent = m === 'signup' ? 'Already have an account? Sign in' : 'New here? Create an account';
+    document.getElementById('authNameGroup').classList.toggle('hidden', m !== 'signup');
+    document.getElementById('authEmailGroup').classList.toggle('hidden', m === 'recovery');
+    document.getElementById('authToggle').classList.toggle('hidden', m === 'recovery');
+    document.getElementById('authForgot').classList.toggle('hidden', m !== 'signin');
+    document.getElementById('authPassLabel').textContent = m === 'recovery' ? 'New password' : 'Password';
+    document.getElementById('authPass').autocomplete = m === 'signin' ? 'current-password' : 'new-password';
+}
+
+function showAuthMsg(text, ok) {
+    document.getElementById('authMsg').innerHTML = `<div class="${ok ? 'modal-ok' : 'modal-error'}">${escapeHtml(text)}</div>`;
+}
+
+async function submitAuth(ev) {
+    ev.preventDefault();
+    if (!sb) return;
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPass').value;
+    const btn = document.getElementById('authSubmit');
+    if (authMode !== 'recovery' && !email) { showAuthMsg('Please enter your email address.'); return; }
+    if (password.length < 8) { showAuthMsg('Password must be at least 8 characters.'); return; }
+    btn.disabled = true;
+    try {
+        if (authMode === 'signup') {
+            const fullName = document.getElementById('authName').value.trim();
+            const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
+            if (error) throw error;
+            if (!data.session) {
+                // Email confirmation is ON in the Supabase project (the default).
+                showAuthMsg('Account created. Check your email and click the confirmation link, then sign in.', true);
+                authMode = 'signin'; applyAuthMode();
+            }
+            // If a session came back, handleAuthChange closes the modal and syncs.
+        } else if (authMode === 'recovery') {
+            const { error } = await sb.auth.updateUser({ password });
+            if (error) throw error;
+            closeAuthModal();
+            toast('Password updated', 'success');
+        } else {
+            const { error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+        }
+    } catch (e) {
+        showAuthMsg(e && e.message ? e.message : 'Something went wrong. Please try again.');
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+async function forgotPassword() {
+    const email = document.getElementById('authEmail').value.trim();
+    if (!email) { showAuthMsg('Enter your email above first, then click "Forgot password?".'); return; }
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+    if (error) showAuthMsg(error.message);
+    else showAuthMsg('If that email has an account, a reset link is on its way.', true);
+}
+
+async function signOut() {
+    if (!sb) return;
+    try {
+        await flushPush();
+    } catch (e) {
+        if (!confirm("Couldn't sync your latest changes. Sign out anyway? Unsynced reminders on this device will be removed.")) return;
+    }
+    await sb.auth.signOut();
+    toast('Signed out', 'info');
+}
+
+// ---- schedule sync ----
+function rowToItem(r) {
+    return { id: r.id, medicine: r.medicine, date: r.date, time: r.time, day: r.day,
+             instruction: r.instruction, datetime_display: r.datetime_display, taken: !!r.taken };
+}
+
+async function fetchAllSchedules() {
+    const out = [];
+    for (let from = 0; ; from += 1000) {
+        const { data, error } = await sb.from('schedules').select('*').order('date').order('id').range(from, from + 999);
+        if (error) throw error;
+        out.push(...data);
+        if (data.length < 1000) break;
+    }
+    return out;
+}
+
+async function syncScheduleOnLogin() {
+    const cloud = (await fetchAllSchedules()).map(rowToItem);
+    cloudIds = new Set(cloud.map(i => i.id));
+    const byId = new Map(cloud.map(i => [i.id, i]));
+    loadSchedule().forEach(l => {           // merge anything made on this device while signed out
+        const c = byId.get(l.id);
+        if (c) c.taken = c.taken || l.taken;
+        else byId.set(l.id, l);
+    });
+    const merged = Array.from(byId.values());
+    localStorage.setItem(SCHEDULE_KEY, JSON.stringify(merged));
+    await pushSchedule(merged);
+    renderSchedule();
+    scheduleAllNotifications();
+}
+
+async function pushSchedule(items) {
+    if (!sb || !cloudUser) return;
+    const uid = cloudUser.id;
+    const rows = items.map(i => ({
+        user_id: uid, id: i.id, medicine: i.medicine, date: i.date, time: i.time,
+        day: i.day || null, instruction: i.instruction || null,
+        datetime_display: i.datetime_display || null, taken: !!i.taken
+    }));
+    for (let i = 0; i < rows.length; i += 500) {
+        const { error } = await sb.from('schedules').upsert(rows.slice(i, i + 500), { onConflict: 'user_id,id' });
+        if (error) throw error;
+    }
+    const keep = new Set(items.map(i => i.id));
+    const removed = Array.from(cloudIds).filter(id => !keep.has(id));
+    for (let i = 0; i < removed.length; i += 100) {
+        const { error } = await sb.from('schedules').delete().in('id', removed.slice(i, i + 100));
+        if (error) throw error;
+    }
+    cloudIds = keep;
+}
+
+function schedulePush() {
+    if (!sb || !cloudUser) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => {
+        pushQueue = pushQueue.then(() => pushSchedule(loadSchedule())).catch(e => {
+            console.warn('Schedule sync failed', e);
+            toast("Couldn't sync to your account — saved on this device and will retry on your next change.", 'error');
+        });
+    }, 400);
+}
+
+async function flushPush() {
+    if (!sb || !cloudUser) return;
+    clearTimeout(pushTimer);
+    await pushQueue.catch(() => {});
+    await pushSchedule(loadSchedule());
+}
+
+// ---- scan history ----
+async function logScan(entry) {
+    if (!sb || !cloudUser) return;
+    try {
+        const { error } = await sb.from('scan_history').insert({
+            user_id: cloudUser.id,
+            matched: entry.matched,
+            medicine_name: entry.medicine_name,
+            matched_from_text: entry.matched_from_text,
+            raw_text: (entry.raw_text || '').slice(0, 4000)
+        });
+        if (error) throw error;
+    } catch (e) {
+        console.warn('Could not save scan history', e);
+    }
+}
+
+// ---- Account tab ----
+async function renderAccount() {
+    const body = document.getElementById('accountBody');
+    if (!sb) { body.innerHTML = ''; return; }
+    if (!cloudUser) {
+        body.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">${ICONS.calendar}</div>
+                <div style="font-weight:600; color:var(--ink);">Sign in to sync your data</div>
+                <div style="font-size:13px; margin:6px 0 16px;">Keep your reminders on every device, save your scan history, and store a private health profile.</div>
+                <button class="btn btn-primary" onclick="openAuthModal('signin')">Sign in / Sign up</button>
+            </div>`;
+        return;
+    }
+    body.innerHTML = '<div style="color:var(--ink-soft); font-size:13px;">Loading your account…</div>';
+    let profile = {};
+    try {
+        const { data, error } = await sb.from('profiles').select('*').eq('user_id', cloudUser.id).maybeSingle();
+        if (error) throw error;
+        profile = data || {};
+    } catch (e) {
+        body.innerHTML = `<div class="info-item" style="border-left-color:var(--danger);"><div class="info-value" style="color:var(--danger);">Couldn't load your profile (${escapeHtml(e.message || e)}). Make sure the database tables from <code>supabase/schema.sql</code> have been created.</div></div>`;
+        return;
+    }
+    const v = k => escapeHtml(profile[k] || '');
+    const bg = profile.blood_group || '';
+    const bgOpts = ['', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(o => `<option value="${o}" ${o === bg ? 'selected' : ''}>${o || 'Not set'}</option>`).join('');
+    body.innerHTML = `
+        <div class="acc-section-title">Health profile</div>
+        <div style="font-size:12.5px; color:var(--ink-soft); margin-bottom:14px;">Private to your account. Only you can read it.</div>
+        <div class="acc-grid">
+            <div class="form-group"><label class="form-label" for="pf_name">Full name</label><input id="pf_name" class="form-input" value="${v('full_name')}"></div>
+            <div class="form-group"><label class="form-label" for="pf_dob">Date of birth</label><input id="pf_dob" type="date" class="form-input" value="${v('date_of_birth')}"></div>
+            <div class="form-group"><label class="form-label" for="pf_blood">Blood group</label><select id="pf_blood" class="form-select">${bgOpts}</select></div>
+            <div class="form-group"><label class="form-label" for="pf_allergies">Allergies</label><input id="pf_allergies" class="form-input" placeholder="e.g., Penicillin" value="${v('allergies')}"></div>
+            <div class="form-group"><label class="form-label" for="pf_conditions">Health conditions</label><input id="pf_conditions" class="form-input" placeholder="e.g., Hypertension" value="${v('conditions')}"></div>
+            <div class="form-group"><label class="form-label" for="pf_meds">Current medicines</label><input id="pf_meds" class="form-input" placeholder="e.g., Amlodipine 5mg" value="${v('current_medicines')}"></div>
+            <div class="form-group"><label class="form-label" for="pf_ename">Emergency contact name</label><input id="pf_ename" class="form-input" value="${v('emergency_name')}"></div>
+            <div class="form-group"><label class="form-label" for="pf_ephone">Emergency contact phone</label><input id="pf_ephone" type="tel" class="form-input" value="${v('emergency_phone')}"></div>
+        </div>
+        <button class="btn btn-primary" id="pfSaveBtn" onclick="saveProfile()">Save profile</button>
+
+        <hr class="acc-divider">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+                <div class="acc-section-title">Scan history</div>
+                <div style="font-size:12.5px; color:var(--ink-soft);">Text of past photo scans. Photos themselves are never stored.</div>
+            </div>
+            <button class="btn-outline" style="border-color:var(--danger); color:var(--danger); font-size:12px; padding:6px 12px;" onclick="clearScanHistory()">Clear history</button>
+        </div>
+        <div id="scanHistoryList"><div style="color:var(--ink-soft); font-size:13px;">Loading…</div></div>`;
+    loadScanHistory();
+}
+
+async function saveProfile() {
+    if (!sb || !cloudUser) return;
+    const btn = document.getElementById('pfSaveBtn');
+    const val = id => document.getElementById(id).value.trim();
+    const row = {
+        user_id: cloudUser.id,
+        full_name: val('pf_name') || null,
+        date_of_birth: val('pf_dob') || null,
+        blood_group: document.getElementById('pf_blood').value || null,
+        allergies: val('pf_allergies') || null,
+        conditions: val('pf_conditions') || null,
+        current_medicines: val('pf_meds') || null,
+        emergency_name: val('pf_ename') || null,
+        emergency_phone: val('pf_ephone') || null,
+        updated_at: new Date().toISOString()
+    };
+    btn.disabled = true;
+    try {
+        const { error } = await sb.from('profiles').upsert(row, { onConflict: 'user_id' });
+        if (error) throw error;
+        toast('Profile saved', 'success');
+    } catch (e) {
+        toast("Couldn't save profile: " + (e.message || e), 'error');
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+async function loadScanHistory() {
+    const box = document.getElementById('scanHistoryList');
+    if (!box || !sb || !cloudUser) return;
+    const { data, error } = await sb.from('scan_history').select('*').order('created_at', { ascending: false }).limit(50);
+    if (error) { box.innerHTML = `<div style="color:var(--danger); font-size:13px;">Couldn't load history: ${escapeHtml(error.message)}</div>`; return; }
+    if (!data.length) {
+        box.innerHTML = '<div style="color:var(--ink-soft); font-size:13px;">No scans yet. Scan a medicine photo in the Medicine Info tab and it will appear here.</div>';
+        return;
+    }
+    box.innerHTML = data.map(r => {
+        const when = new Date(r.created_at).toLocaleString();
+        const title = r.matched ? escapeHtml(r.medicine_name) : 'No medicine matched';
+        const detail = r.matched ? `Matched from "${escapeHtml(r.matched_from_text)}"` : escapeHtml((r.raw_text || '(no text detected)').slice(0, 90));
+        return `<div class="history-item ${r.matched ? '' : 'unmatched'}">
+            <div><div class="history-name">${title}</div><div class="history-meta">${escapeHtml(when)} · ${detail}</div></div>
+            <button class="btn-outline" style="padding:4px 10px; font-size:12px;" onclick="deleteScan('${escapeHtml(r.id)}')" aria-label="Delete this scan">✕</button>
+        </div>`;
+    }).join('');
+}
+
+async function deleteScan(id) {
+    const { error } = await sb.from('scan_history').delete().eq('id', id);
+    if (error) { toast("Couldn't delete: " + error.message, 'error'); return; }
+    loadScanHistory();
+}
+
+async function clearScanHistory() {
+    if (!confirm('Delete your entire scan history? This cannot be undone.')) return;
+    const { error } = await sb.from('scan_history').delete().eq('user_id', cloudUser.id);
+    if (error) { toast("Couldn't clear history: " + error.message, 'error'); return; }
+    toast('Scan history cleared', 'info');
+    loadScanHistory();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAuthModal(); });
+
+(function initScanDropzone() {
+    const dz = document.querySelector('#medicineScanPanel .scan-dropzone');
+    if (!dz) return;
+    ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => {
+        e.preventDefault();
+        dz.classList.add('dragover');
+    }));
+    ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => {
+        e.preventDefault();
+        dz.classList.remove('dragover');
+    }));
+    dz.addEventListener('drop', e => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!file) return;
+        handleScanFileSelect({ target: { files: [file] } });
+    });
+})();
+
+// ============ Init on page load ============
+updateNotifyBanner();
+renderSchedule();
+scheduleAllNotifications();
+initCloud();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+#
+# Deploy: push this repo to GitHub, then in Render's dashboard choose
+# "New +" -> "Blueprint" and point it at the repo. Render reads this file
+# and provisions everything automatically — no manual config needed.
+#
+# Manual alternative (no Blueprint): "New +" -> "Web Service" -> point at
+# the repo -> Render auto-detects the Procfile and just works.
+
+services:
+  - type: web
+    name: medimind
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: SUPABASE_URL
+        sync: false  # set in Render dashboard -> Environment
+      - key: SUPABASE_ANON_KEY
+        sync: false  # set publishable/anon key in Render dashboard -> Environment
+      - key: GOOGLE_MAPS_API_KEY
+        sync: false  # optional — set your own value in Render's dashboard if you have one

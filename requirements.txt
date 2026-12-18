@@ -1,0 +1,24 @@
+# Core web framework
+Flask==3.0.3
+Werkzeug==3.0.6
+
+# Production WSGI server (do not use Flask's built-in dev server in production)
+gunicorn==23.0.0
+
+# HTTP client (used for live pharmacy/hospital lookup via OpenStreetMap, and Google Places if configured)
+requests==2.32.3
+
+# Real OCR medicine-photo scanning
+Pillow==11.0.0
+pytesseract==0.3.13
+python-dotenv==1.0.1
+
+# NOTE: pytesseract is a wrapper — it also requires the Tesseract OCR *system binary*.
+#   Ubuntu/Debian: sudo apt install tesseract-ocr
+#   macOS:         brew install tesseract
+#   Windows:       https://github.com/UB-Mannheim/tesseract/wiki
+# The app runs fine without it — photo scanning just returns a friendly "unavailable" message.
+
+# Optional (for richer pharmacy/hospital data + live "open now" hours):
+#   export GOOGLE_MAPS_API_KEY=your_key_here
+# Without it, the app automatically uses free OpenStreetMap live data — no key required.
