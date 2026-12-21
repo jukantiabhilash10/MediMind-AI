@@ -583,6 +583,9 @@ else:
     logger.info("Supabase not configured — accounts/cloud sync disabled; app runs in local-only mode.")
 
 
+FIND_NEARBY_MAINTENANCE = os.environ.get('FIND_NEARBY_MAINTENANCE', 'true').strip().lower() in ('1', 'true', 'yes', 'on')
+
+
 @app.route('/api/config')
 def public_config():
     """Public, non-secret settings the browser needs. Never put secrets here."""
@@ -590,6 +593,7 @@ def public_config():
         "cloud_enabled": bool(SUPABASE_URL),
         "supabase_url": SUPABASE_URL,
         "supabase_anon_key": SUPABASE_ANON_KEY,
+        "find_nearby_maintenance": FIND_NEARBY_MAINTENANCE,
     })
 
 
@@ -606,6 +610,7 @@ def health_check():
         "database_available": DB_AVAILABLE,
         "ocr_available": OCR_AVAILABLE and OCR_ENGINE_READY,
         "template_available": TEMPLATE_AVAILABLE,
+        "find_nearby_maintenance": FIND_NEARBY_MAINTENANCE,
         "ai_llm_enabled": openai_configured or gemini_configured,
         "ai_provider": "openai" if openai_configured else ("gemini" if gemini_configured else "rule-based"),
     }), 200
@@ -749,17 +754,25 @@ def get_reminders():
 
 def _term_matches_medicine(term, medicine):
     """Check whether a conflict term (e.g. 'NSAIDs', 'Blood thinners', 'Aspirin')
-    refers to a given medicine — either by direct name match, or by drug class
-    for a small set of well-established generic classes. Parenthetical terms
+    refers to a given medicine — either by direct name/generic match (word-boundary
+    checked to avoid substring false positives like 'ors' inside 'inhibitors'),
+    or by drug class for well-established generic classes. Parenthetical terms
     that already name a specific drug (e.g. 'Certain antibiotics (clarithromycin)')
     are intentionally excluded from class-matching to avoid false positives
     against unrelated members of that class."""
     term_lower = term.lower()
-    name = medicine['name'].lower()
-    category = medicine.get('category', '').lower()
+    name = (medicine.get('name') or '').lower()
+    generic_name = (medicine.get('generic_name') or '').lower()
+    generic_key = (medicine.get('generic_key') or '').lower()
+    category = (medicine.get('category') or '').lower()
 
-    if name in term_lower or term_lower in name:
-        return True
+    for candidate in (name, generic_name, generic_key):
+        if not candidate:
+            continue
+        if re.search(r'\b' + re.escape(candidate) + r'\b', term_lower) or (
+            len(term_lower) >= 4 and re.search(r'\b' + re.escape(term_lower) + r'\b', candidate)
+        ):
+            return True
 
     if '(' not in term_lower:
         for class_keyword in ['nsaid', 'blood thinner']:
@@ -1281,6 +1294,15 @@ def scan_medicine():
 def nearby_pharmacies():
     """Find nearby pharmacies. Tries Google Places (if API key configured), then falls
     back to live free OpenStreetMap data, then to curated sample data."""
+    if FIND_NEARBY_MAINTENANCE:
+        return jsonify({
+            "success": False,
+            "maintenance": True,
+            "source": "Under Maintenance",
+            "pharmacies": [],
+            "message": "Find Nearby Pharmacies is currently under scheduled maintenance while we upgrade location accuracy. Please search directly on Google Maps or visit your nearest pharmacy."
+        })
+
     data = request.get_json(silent=True) or {}
     medicine = data.get('medicine', '')
     lat = data.get('lat')
@@ -1366,6 +1388,22 @@ def nearby_hospitals():
 
     emergency_keywords = ['emergency', 'severe', 'chest pain', 'breathing', 'unconscious', 'bleeding', 'accident']
     is_emergency = any(keyword in condition for keyword in emergency_keywords) or severity == 'emergency'
+
+    if FIND_NEARBY_MAINTENANCE:
+        msg = (
+            "Emergency Notice: If this is a medical emergency, call your local emergency number immediately. "
+            "Find Nearby Hospitals is currently under scheduled maintenance while we upgrade location accuracy."
+            if is_emergency else
+            "Find Nearby Hospitals is currently under scheduled maintenance while we upgrade location accuracy. Please search directly on Google Maps or contact your local clinic."
+        )
+        return jsonify({
+            "success": False,
+            "maintenance": True,
+            "source": "Under Maintenance",
+            "hospitals": [],
+            "is_emergency": is_emergency,
+            "message": msg,
+        })
 
     if lat is not None and lng is not None:
         try:

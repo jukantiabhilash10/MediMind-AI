@@ -295,7 +295,7 @@ body {
 /* ==================== Tabs ==================== */
 .tabs {
     display: flex;
-    gap: 5px;
+    gap: 4px;
     margin-bottom: 22px;
     background: var(--paper-sunken);
     padding: 6px;
@@ -303,9 +303,13 @@ body {
     border: 1px solid var(--line);
 }
 
+.main-tabs {
+    flex-wrap: wrap;
+}
+
 .tab {
-    flex: 1;
-    padding: 10px 12px;
+    flex: 1 1 auto;
+    padding: 9px 10px;
     border: none;
     background: transparent;
     border-radius: 8px;
@@ -964,6 +968,53 @@ body {
     color: var(--warn);
 }
 
+.maintenance-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 5px;
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    background: var(--warn-tint);
+    color: var(--warn);
+    border: 1px solid rgba(184, 114, 44, 0.28);
+    margin-left: 2px;
+}
+
+.maintenance-banner {
+    background: var(--warn-tint);
+    border: 1px solid rgba(184, 114, 44, 0.35);
+    border-left: 4px solid var(--warn);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    margin-bottom: 18px;
+}
+
+.maintenance-banner-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: var(--warn);
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.maintenance-banner p {
+    font-size: 13.5px;
+    color: var(--ink);
+    line-height: 1.5;
+    margin-bottom: 10px;
+}
+
+.maintenance-links {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
 .source-dot {
     width: 6px;
     height: 6px;
@@ -1485,7 +1536,7 @@ body {
                     <button class="tab" onclick="switchTab('schedule')"><svg class="icon" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2v4M15 2v4M5 9h14"/><path d="m9 14 2 2 4-4"/></svg>My Schedule</button>
                     <button class="tab" onclick="switchTab('conflict')"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.01"/></svg>Conflicts</button>
                     <button class="tab" onclick="switchTab('diet')"><svg class="icon" viewBox="0 0 24 24"><path d="M12 21c-4-3-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-3 8-7 11Z"/><path d="M12 13v-3M12 10c0-2 1.5-3 3-3"/></svg>Diet Plan</button>
-                    <button class="tab" onclick="switchTab('location')"><svg class="icon" viewBox="0 0 24 24"><path d="M12 22s7-7.4 7-12.5A7 7 0 0 0 5 9.5C5 14.6 12 22 12 22Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Find Nearby</button>
+                    <button class="tab" onclick="switchTab('location')"><svg class="icon" viewBox="0 0 24 24"><path d="M12 22s7-7.4 7-12.5A7 7 0 0 0 5 9.5C5 14.6 12 22 12 22Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Find Nearby <span class="maintenance-pill">Maintenance</span></button>
                     <button class="tab hidden" id="accountTabBtn" onclick="switchTab('account')"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Account</button>
                 </div>
 
@@ -1642,6 +1693,19 @@ body {
 
                 <!-- Location Finder Tab -->
                 <div id="locationTab" class="tab-content hidden">
+                    <div id="nearbyMaintenanceBanner" class="maintenance-banner" role="status">
+                        <div class="maintenance-banner-head">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg>
+                            Find Nearby — Under Scheduled Maintenance
+                        </div>
+                        <p>Live pharmacy and hospital lookup is temporarily under maintenance while we upgrade location accuracy and clinic directory coverage. For urgent medical care, call local emergency services or search directly on Google Maps:</p>
+                        <div class="maintenance-links">
+                            <a class="btn-outline" href="https://www.google.com/maps/search/pharmacy+near+me" target="_blank" rel="noopener noreferrer">Pharmacies on Google Maps &rarr;</a>
+                            <a class="btn-outline" href="https://www.google.com/maps/search/hospital+near+me" target="_blank" rel="noopener noreferrer">Hospitals on Google Maps &rarr;</a>
+                        </div>
+                    </div>
+
+                    <div style="opacity: 0.65;">
                     <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
                         <div class="tabs" style="margin: 0;">
                             <button class="tab active" onclick="switchLocation('pharmacy')"><svg class="icon" viewBox="0 0 24 24"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/></svg>Pharmacies</button>
@@ -1694,6 +1758,7 @@ body {
                             <span id="hospitalLoader" class="loading hidden"></span>
                         </button>
                         <div id="hospitalResult" class="result-section"></div>
+                    </div>
                     </div>
                 </div>
             </div>
@@ -1774,8 +1839,8 @@ body {
 
         <div class="feature-card">
             <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 22s7-7.4 7-12.5A7 7 0 0 0 5 9.5C5 14.6 12 22 12 22Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
-            <div class="feature-title">Nearby Healthcare</div>
-            <div class="feature-desc">Live pharmacy/hospital lookup via GPS or typed location — powered by free OpenStreetMap data, upgradeable to Google Places.</div>
+            <div class="feature-title">Nearby Healthcare <span class="maintenance-pill">Maintenance</span></div>
+            <div class="feature-desc">Currently under scheduled maintenance while we upgrade live pharmacy &amp; hospital location coverage.</div>
         </div>
 
         <div class="feature-card">
