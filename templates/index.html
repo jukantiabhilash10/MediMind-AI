@@ -247,10 +247,10 @@ body {
 /* ==================== Cards ==================== */
 .card {
     background: var(--paper-raised);
-    border-radius: var(--radius-lg);
+    border-radius: 18px;
     border: 1px solid var(--line);
     padding: 26px;
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 4px 20px rgba(13, 40, 32, 0.06), 0 1px 3px rgba(13, 40, 32, 0.04);
 }
 
 .card-header {
@@ -295,11 +295,11 @@ body {
 /* ==================== Tabs ==================== */
 .tabs {
     display: flex;
-    gap: 4px;
+    gap: 5px;
     margin-bottom: 22px;
     background: var(--paper-sunken);
-    padding: 5px;
-    border-radius: var(--radius-md);
+    padding: 6px;
+    border-radius: 12px;
     border: 1px solid var(--line);
 }
 
@@ -308,13 +308,13 @@ body {
     padding: 10px 12px;
     border: none;
     background: transparent;
-    border-radius: 7px;
+    border-radius: 8px;
     cursor: pointer;
     font-family: var(--font-body);
     font-size: 13.5px;
     font-weight: 600;
     color: var(--ink-soft);
-    transition: all 0.15s;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -330,7 +330,7 @@ body {
 .tab.active {
     background: var(--paper-raised);
     color: var(--primary);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 2px 8px rgba(13, 92, 75, 0.12), 0 1px 2px rgba(22, 33, 28, 0.06);
 }
 
 .tab:hover:not(.active) {
@@ -653,10 +653,12 @@ body {
 }
 
 .info-item {
-    background: var(--paper-sunken);
+    background: var(--paper-raised);
     padding: 14px 16px;
-    border-radius: var(--radius-sm);
-    border-left: 3px solid var(--primary);
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    border-left: 3.5px solid var(--primary);
+    box-shadow: var(--shadow-sm);
 }
 
 .info-label {
@@ -725,13 +727,15 @@ body {
 }
 
 .reminder-item {
-    background: var(--paper-sunken);
-    padding: 13px 14px;
-    border-radius: var(--radius-sm);
+    background: var(--paper-raised);
+    padding: 13px 15px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     gap: 14px;
-    border-left: 3px solid var(--primary);
+    border: 1px solid var(--line);
+    border-left: 3.5px solid var(--primary);
+    box-shadow: var(--shadow-sm);
 }
 
 .reminder-time {
@@ -852,11 +856,19 @@ body {
 
 /* ==================== Pharmacy/Hospital Cards ==================== */
 .location-card {
-    background: var(--paper-sunken);
-    padding: 15px 16px;
-    border-radius: var(--radius-sm);
-    margin-bottom: 10px;
-    border-left: 3px solid var(--safe);
+    background: var(--paper-raised);
+    padding: 16px 18px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    border-left: 3.5px solid var(--safe);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.location-card:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
 }
 
 .location-header {
@@ -1075,14 +1087,16 @@ body {
 
 /* ==================== My Schedule dashboard ==================== */
 .schedule-item {
-    background: var(--paper-sunken);
+    background: var(--paper-raised);
     padding: 14px 16px;
-    border-radius: var(--radius-sm);
-    margin-bottom: 9px;
+    border-radius: 10px;
+    margin-bottom: 10px;
     display: flex;
     align-items: center;
     gap: 14px;
-    border-left: 3px solid var(--primary);
+    border: 1px solid var(--line);
+    border-left: 3.5px solid var(--primary);
+    box-shadow: var(--shadow-sm);
     transition: all 0.15s;
 }
 
@@ -1156,8 +1170,8 @@ body {
     flex: 1;
     overflow-y: auto;
     padding: 16px;
-    background: var(--paper-sunken);
-    border-radius: var(--radius-md);
+    background: linear-gradient(180deg, #F1F5F2 0%, #F7F9F7 100%);
+    border-radius: 12px;
     margin-bottom: 14px;
     border: 1px solid var(--line);
 }
@@ -1258,15 +1272,29 @@ body {
 .feature-card {
     background: var(--paper-raised);
     padding: 22px;
-    border-radius: var(--radius-md);
+    border-radius: 14px;
     border: 1px solid var(--line);
-    transition: all 0.2s;
+    border-top: 3px solid transparent;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .feature-card:hover {
     border-color: var(--primary-tint-strong);
+    border-top-color: var(--primary);
     box-shadow: var(--shadow-md);
     transform: translateY(-2px);
+}
+
+.section-kicker {
+    margin-top: 26px;
+    margin-bottom: -6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-faint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-family: var(--font-mono);
 }
 
 .feature-icon {
@@ -1356,9 +1384,22 @@ body {
 /* ==================== Accounts / cloud sync ==================== */
 .auth-area { display:flex; justify-content:flex-end; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
 .auth-chip { font-size:12.5px; color:var(--ink-soft); background:var(--paper-sunken); border:1px solid var(--line); padding:6px 12px; border-radius:20px; max-width:230px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.modal-overlay { position:fixed; inset:0; background:rgba(22,33,28,0.55); display:flex; align-items:center; justify-content:center; z-index:2000; padding:16px; }
+.modal-overlay { position:fixed; inset:0; background:rgba(13,32,27,0.58); backdrop-filter: blur(4px); display:flex; align-items:center; justify-content:center; z-index:2000; padding:16px; }
 .modal-overlay.hidden { display:none; }
-.modal-box { background:var(--paper-raised); border-radius:var(--radius-md); box-shadow:var(--shadow-lg); width:100%; max-width:410px; padding:26px 26px 22px; position:relative; }
+.modal-box { background:var(--paper-raised); border-radius:16px; border: 1px solid var(--line); border-top: 4px solid var(--primary); box-shadow:var(--shadow-lg); width:100%; max-width:430px; padding:26px 26px 22px; position:relative; }
+.auth-modal-badge { display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; color:var(--primary); background:var(--primary-tint); padding:4px 10px; border-radius:20px; margin-bottom:10px; }
+.auth-modal-badge .icon { width:13px; height:13px; }
+.auth-method-tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; background:var(--paper-sunken); padding:4px; border-radius:10px; border:1px solid var(--line); margin-bottom:16px; }
+.auth-method-btn { border:none; background:transparent; padding:8px 10px; border-radius:7px; font-family:var(--font-body); font-size:13px; font-weight:600; color:var(--ink-soft); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; transition:all 0.15s; }
+.auth-method-btn.active { background:var(--paper-raised); color:var(--primary); box-shadow:var(--shadow-sm); }
+.auth-method-btn .icon { width:14px; height:14px; }
+.phone-input-row { display:flex; gap:8px; }
+.phone-input-row .form-select { width:115px; flex-shrink:0; }
+.phone-input-row .form-input { flex:1; }
+.pass-wrap { position:relative; }
+.pass-wrap .form-input { padding-right:44px; }
+.pass-toggle { position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--ink-soft); cursor:pointer; padding:4px; font-size:12px; font-weight:700; font-family:var(--font-body); }
+.pass-toggle:hover { color:var(--primary); }
 .modal-box h2 { font-family:var(--font-display); font-size:22px; color:var(--ink); margin:0 0 4px; }
 .modal-sub { font-size:13px; color:var(--ink-soft); margin-bottom:16px; }
 .modal-close { position:absolute; top:10px; right:12px; background:none; border:none; font-size:22px; color:var(--ink-faint); cursor:pointer; line-height:1; }
@@ -1661,14 +1702,17 @@ body {
         <!-- Right Panel - AI Assistant -->
         <div>
             <div class="card">
-                <div class="card-header">
-                    <div class="card-icon">
-                        <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"/><path d="M7 9h10M7 13h6"/></svg>
+                <div class="card-header" style="justify-content:space-between; flex-wrap:wrap;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div class="card-icon">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"/><path d="M7 9h10M7 13h6"/></svg>
+                        </div>
+                        <div>
+                            <div class="card-title">HealSync AI Assistant</div>
+                            <div class="card-subtitle">Ask about symptoms, dosage, diet, or find care nearby</div>
+                        </div>
                     </div>
-                    <div>
-                        <div class="card-title">HealSync AI Assistant</div>
-                        <div class="card-subtitle">Ask about symptoms, dosage, diet, or find care nearby</div>
-                    </div>
+                    <span class="status-chip" style="font-size:11px; padding:4px 10px;"><span class="status-dot"></span>AI Ready</span>
                 </div>
 
                 <div class="chat-container">
@@ -1702,6 +1746,7 @@ body {
     </div>
 
     <!-- Features Overview -->
+    <div class="section-kicker">Platform Capabilities</div>
     <div class="features-grid">
         <div class="feature-card">
             <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M10.5 20.5 3.5 13.5a5 5 0 1 1 7-7l7 7a5 5 0 1 1-7 7Z"/><path d="M8.5 8.5 15.5 15.5"/></svg></div>
@@ -1750,8 +1795,22 @@ body {
 <div id="authModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <div class="modal-box">
         <button class="modal-close" type="button" aria-label="Close" onclick="closeAuthModal()">&times;</button>
+        <div class="auth-modal-badge">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/></svg>
+            HealSync Cloud Account
+        </div>
         <h2 id="authTitle">Sign in</h2>
         <div class="modal-sub" id="authSub">Sync your reminders across devices and keep your scan history.</div>
+        <div class="auth-method-tabs" id="authMethodTabs">
+            <button type="button" class="auth-method-btn active" id="authMethodEmailBtn" onclick="setAuthMethod('email')">
+                <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                Email
+            </button>
+            <button type="button" class="auth-method-btn" id="authMethodPhoneBtn" onclick="setAuthMethod('phone')">
+                <svg class="icon" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+                Mobile Number
+            </button>
+        </div>
         <div id="authMsg"></div>
         <form onsubmit="submitAuth(event)" autocomplete="on">
             <div class="form-group hidden" id="authNameGroup">
@@ -1762,13 +1821,30 @@ body {
                 <label class="form-label" for="authEmail">Email</label>
                 <input type="email" id="authEmail" class="form-input" autocomplete="email" placeholder="you@example.com">
             </div>
+            <div class="form-group hidden" id="authPhoneGroup">
+                <label class="form-label" for="authPhone">Mobile number</label>
+                <div class="phone-input-row">
+                    <select id="authCountryCode" class="form-select" aria-label="Country code">
+                        <option value="+91">+91 (IN)</option>
+                        <option value="+20">+20 (EG)</option>
+                        <option value="+1">+1 (US)</option>
+                        <option value="+44">+44 (UK)</option>
+                        <option value="+971">+971 (AE)</option>
+                        <option value="+966">+966 (SA)</option>
+                    </select>
+                    <input type="tel" id="authPhone" class="form-input" autocomplete="tel-national" placeholder="98765 43210" inputmode="numeric">
+                </div>
+            </div>
             <div class="form-group" id="authPassGroup">
                 <label class="form-label" for="authPass" id="authPassLabel">Password</label>
-                <input type="password" id="authPass" class="form-input" autocomplete="current-password" placeholder="At least 8 characters">
+                <div class="pass-wrap">
+                    <input type="password" id="authPass" class="form-input" autocomplete="current-password" placeholder="At least 8 characters">
+                    <button type="button" class="pass-toggle" id="authPassToggle" onclick="togglePassVisibility()">Show</button>
+                </div>
             </div>
             <button class="btn btn-primary" type="submit" id="authSubmit" style="width:100%;">Sign in</button>
         </form>
-        <div style="display:flex; justify-content:space-between; margin-top:14px;">
+        <div style="display:flex; justify-content:space-between; margin-top:14px; gap:8px; flex-wrap:wrap;">
             <button class="link-btn" type="button" id="authToggle" onclick="toggleAuthMode()">New here? Create an account</button>
             <button class="link-btn" type="button" id="authForgot" onclick="forgotPassword()">Forgot password?</button>
         </div>
@@ -2995,6 +3071,9 @@ let sb = null;
 let cloudUser = null;
 let cloudIds = new Set();
 let authMode = 'signin';          // 'signin' | 'signup' | 'recovery'
+let authMethod = 'email';         // 'email' | 'phone'
+let phoneAuthEnabled = false;
+let emailAutoconfirm = true;
 let pushTimer = null;
 let pushQueue = Promise.resolve();
 
@@ -3011,6 +3090,15 @@ async function initCloud() {
         document.getElementById('accountTabBtn').classList.remove('hidden');
         document.getElementById('authArea').classList.remove('hidden');
         renderAuthArea();
+        // Check Supabase Auth provider flags (non-blocking) to know if native SMS Phone Auth is active
+        fetch(cfg.supabase_url + '/auth/v1/settings', { headers: { apikey: cfg.supabase_anon_key } })
+            .then(r => r.ok ? r.json() : null)
+            .then(s => {
+                if (!s) return;
+                phoneAuthEnabled = !!(s.external && s.external.phone);
+                if (typeof s.mailer_autoconfirm === 'boolean') emailAutoconfirm = s.mailer_autoconfirm;
+            })
+            .catch(() => {});
         // Callback must not await Supabase calls directly (supabase-js can deadlock) -> defer.
         sb.auth.onAuthStateChange((event, session) => {
             setTimeout(() => handleAuthChange(event, session), 0);
@@ -3059,12 +3147,25 @@ async function handleAuthChange(event, session) {
     }
 }
 
+function getUserDisplayIdentity(user) {
+    if (!user) return '';
+    if (user.phone) return user.phone;
+    if (user.user_metadata && user.user_metadata.phone) return user.user_metadata.phone;
+    if (user.email) {
+        const m = /^mobile\.(\d+)@medimind\.example$/i.exec(user.email);
+        if (m) return '+' + m[1];
+        return user.email;
+    }
+    return 'Account';
+}
+
 function renderAuthArea() {
     const area = document.getElementById('authArea');
     const note = document.getElementById('scheduleSyncNote');
     if (!sb) return;
     if (cloudUser) {
-        area.innerHTML = `<span class="auth-chip" title="${escapeHtml(cloudUser.email)}">${escapeHtml(cloudUser.email)}</span>
+        const ident = getUserDisplayIdentity(cloudUser);
+        area.innerHTML = `<span class="auth-chip" title="${escapeHtml(ident)}">${escapeHtml(ident)}</span>
             <button class="btn-outline" style="padding:6px 12px; font-size:12px;" onclick="signOut()">Sign out</button>`;
         if (note) note.textContent = 'Synced to your account — available on all your devices';
     } else {
@@ -3080,25 +3181,63 @@ function openAuthModal(mode) {
     document.getElementById('authMsg').innerHTML = '';
     document.getElementById('authModal').classList.remove('hidden');
     setTimeout(() => {
-        const f = document.getElementById(authMode === 'recovery' ? 'authPass' : 'authEmail');
+        const f = document.getElementById(authMode === 'recovery' ? 'authPass' : authMethod === 'phone' ? 'authPhone' : 'authEmail');
         if (f) f.focus();
     }, 50);
 }
 function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
 function toggleAuthMode() { authMode = authMode === 'signin' ? 'signup' : 'signin'; applyAuthMode(); document.getElementById('authMsg').innerHTML = ''; }
 
+function setAuthMethod(method) {
+    authMethod = method === 'phone' ? 'phone' : 'email';
+    document.getElementById('authMsg').innerHTML = '';
+    applyAuthMode();
+    setTimeout(() => {
+        const f = document.getElementById(authMethod === 'phone' ? 'authPhone' : 'authEmail');
+        if (f) f.focus();
+    }, 30);
+}
+
+function togglePassVisibility() {
+    const inp = document.getElementById('authPass');
+    const btn = document.getElementById('authPassToggle');
+    if (!inp || !btn) return;
+    const isHidden = inp.type === 'password';
+    inp.type = isHidden ? 'text' : 'password';
+    btn.textContent = isHidden ? 'Hide' : 'Show';
+}
+
 function applyAuthMode() {
     const m = authMode;
-    document.getElementById('authTitle').textContent = m === 'signup' ? 'Create your account' : m === 'recovery' ? 'Choose a new password' : 'Sign in';
-    document.getElementById('authSub').textContent = m === 'recovery' ? 'Enter a new password for your account.' : 'Sync your reminders across devices and keep your scan history.';
-    document.getElementById('authSubmit').textContent = m === 'signup' ? 'Create account' : m === 'recovery' ? 'Update password' : 'Sign in';
+    const isRec = m === 'recovery';
+    const isPhone = !isRec && authMethod === 'phone';
+    document.getElementById('authTitle').textContent = m === 'signup' ? 'Create your account' : isRec ? 'Choose a new password' : 'Sign in';
+    document.getElementById('authSub').textContent = isRec ? 'Enter a new password for your account.' : 'Sync your reminders across devices and keep your scan history.';
+    document.getElementById('authSubmit').textContent = m === 'signup' ? 'Create account' : isRec ? 'Update password' : 'Sign in';
     document.getElementById('authToggle').textContent = m === 'signup' ? 'Already have an account? Sign in' : 'New here? Create an account';
+    document.getElementById('authMethodTabs').classList.toggle('hidden', isRec);
+    document.getElementById('authMethodEmailBtn').classList.toggle('active', !isPhone);
+    document.getElementById('authMethodPhoneBtn').classList.toggle('active', isPhone);
     document.getElementById('authNameGroup').classList.toggle('hidden', m !== 'signup');
-    document.getElementById('authEmailGroup').classList.toggle('hidden', m === 'recovery');
-    document.getElementById('authToggle').classList.toggle('hidden', m === 'recovery');
-    document.getElementById('authForgot').classList.toggle('hidden', m !== 'signin');
-    document.getElementById('authPassLabel').textContent = m === 'recovery' ? 'New password' : 'Password';
+    document.getElementById('authEmailGroup').classList.toggle('hidden', isRec || isPhone);
+    document.getElementById('authPhoneGroup').classList.toggle('hidden', isRec || !isPhone);
+    document.getElementById('authToggle').classList.toggle('hidden', isRec);
+    document.getElementById('authForgot').classList.toggle('hidden', m !== 'signin' || isPhone);
+    document.getElementById('authPassLabel').textContent = isRec ? 'New password' : 'Password';
     document.getElementById('authPass').autocomplete = m === 'signin' ? 'current-password' : 'new-password';
+}
+
+function normalizePhoneAuthInput() {
+    const code = (document.getElementById('authCountryCode').value || '+91').trim();
+    const raw = (document.getElementById('authPhone').value || '').trim();
+    if (raw.startsWith('+')) {
+        const digits = raw.replace(/\D/g, '');
+        return { digits, e164: '+' + digits };
+    }
+    const localDigits = raw.replace(/\D/g, '').replace(/^0+/, '');
+    const codeDigits = code.replace(/\D/g, '');
+    const digits = localDigits ? (codeDigits + localDigits) : '';
+    return { digits, e164: digits ? '+' + digits : '' };
 }
 
 function showAuthMsg(text, ok) {
@@ -3111,11 +3250,69 @@ async function submitAuth(ev) {
     const email = document.getElementById('authEmail').value.trim();
     const password = document.getElementById('authPass').value;
     const btn = document.getElementById('authSubmit');
-    if (authMode !== 'recovery' && !email) { showAuthMsg('Please enter your email address.'); return; }
+    const isPhone = authMode !== 'recovery' && authMethod === 'phone';
+    const phoneInfo = isPhone ? normalizePhoneAuthInput() : null;
+
+    if (authMode !== 'recovery') {
+        if (isPhone) {
+            if (!phoneInfo.digits || phoneInfo.digits.length < 8 || phoneInfo.digits.length > 15) {
+                showAuthMsg('Please enter a valid mobile number.');
+                return;
+            }
+        } else if (!email) {
+            showAuthMsg('Please enter your email address.');
+            return;
+        }
+    }
     if (password.length < 8) { showAuthMsg('Password must be at least 8 characters.'); return; }
+
     btn.disabled = true;
     try {
-        if (authMode === 'signup') {
+        if (authMode === 'recovery') {
+            const { error } = await sb.auth.updateUser({ password });
+            if (error) throw error;
+            authMode = 'signin';
+            closeAuthModal();
+            toast('Password updated', 'success');
+        } else if (isPhone) {
+            const fullName = document.getElementById('authName').value.trim();
+            if (phoneAuthEnabled) {
+                if (authMode === 'signup') {
+                    const { data, error } = await sb.auth.signUp({
+                        phone: phoneInfo.e164,
+                        password,
+                        options: { data: { full_name: fullName, phone: phoneInfo.e164 } }
+                    });
+                    if (error) throw error;
+                    if (!data.session) {
+                        showAuthMsg('Account created. Verify your mobile OTP to sign in.', true);
+                        authMode = 'signin'; applyAuthMode();
+                    }
+                } else {
+                    const { error } = await sb.auth.signInWithPassword({ phone: phoneInfo.e164, password });
+                    if (error) throw error;
+                }
+            } else if (emailAutoconfirm) {
+                const phoneAlias = `mobile.${phoneInfo.digits}@medimind.example`;
+                if (authMode === 'signup') {
+                    const { data, error } = await sb.auth.signUp({
+                        email: phoneAlias,
+                        password,
+                        options: { data: { full_name: fullName, phone: phoneInfo.e164, auth_via: 'mobile' } }
+                    });
+                    if (error) throw error;
+                    if (!data.session) {
+                        showAuthMsg('Account created. Please sign in with your mobile number.', true);
+                        authMode = 'signin'; applyAuthMode();
+                    }
+                } else {
+                    const { error } = await sb.auth.signInWithPassword({ email: phoneAlias, password });
+                    if (error) throw error;
+                }
+            } else {
+                showAuthMsg('Mobile login requires Phone Auth enabled in Supabase (since email confirmation is turned on).');
+            }
+        } else if (authMode === 'signup') {
             const fullName = document.getElementById('authName').value.trim();
             const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
             if (error) throw error;
@@ -3125,12 +3322,6 @@ async function submitAuth(ev) {
                 authMode = 'signin'; applyAuthMode();
             }
             // If a session came back, handleAuthChange closes the modal and syncs.
-        } else if (authMode === 'recovery') {
-            const { error } = await sb.auth.updateUser({ password });
-            if (error) throw error;
-            authMode = 'signin';
-            closeAuthModal();
-            toast('Password updated', 'success');
         } else {
             const { error } = await sb.auth.signInWithPassword({ email, password });
             if (error) throw error;
