@@ -599,11 +599,15 @@ def health_check():
     """Health check endpoint for load balancers / uptime monitors / container
     orchestrators (Docker HEALTHCHECK, Kubernetes liveness & readiness probes,
     Railway/Render/Heroku health checks all expect something like this)."""
+    openai_configured = bool((os.environ.get('OPENAI_API_KEY') or '').strip())
+    gemini_configured = bool((os.environ.get('GEMINI_API_KEY') or '').strip())
     return jsonify({
         "status": "ok",
         "database_available": DB_AVAILABLE,
         "ocr_available": OCR_AVAILABLE and OCR_ENGINE_READY,
         "template_available": TEMPLATE_AVAILABLE,
+        "ai_llm_enabled": openai_configured or gemini_configured,
+        "ai_provider": "openai" if openai_configured else ("gemini" if gemini_configured else "rule-based"),
     }), 200
 
 
@@ -1757,18 +1761,49 @@ def _pair_interaction_answer(a, b):
             "Please ask your pharmacist or doctor before combining them.")
 
 
-def _call_optional_llm(query):
-    """Optionally call an external LLM for open-ended health questions if an API
-    key is configured via GEMINI_API_KEY or OPENAI_API_KEY. Uses a strict timeout,
-    never sends any user health-profile data, and returns None on any error so
-    the caller always falls back cleanly to rule-based answers."""
-    gemini_key = (os.environ.get('GEMINI_API_KEY') or '').strip()
+def _call_optional_llm(query, context_note=None):
+    """Optionally call OpenAI (preferred when OPENAI_API_KEY is set) or Gemini
+    for symptom/general health questions. Uses a strict 10s timeout, never sends
+    any user health-profile data, and returns None on any error so the caller
+    always falls back cleanly to rule-based answers."""
     openai_key = (os.environ.get('OPENAI_API_KEY') or '').strip()
+    gemini_key = (os.environ.get('GEMINI_API_KEY') or '').strip()
     system_prompt = (
-        "You are MediMind's informational healthcare assistant. Answer concisely in 2-4 sentences. "
-        "Never diagnose conditions, never invent drug dosages or interactions, advise consulting a "
-        "doctor or pharmacist for medical decisions, and end with a brief non-medical-advice disclaimer."
+        "You are MediMind's informational healthcare assistant (HealSync Technologies). "
+        "Answer clearly and empathetically in 2-4 concise sentences. "
+        "Never diagnose conditions, never invent drug dosages or interactions beyond any verified "
+        "reference facts provided, advise consulting a doctor or pharmacist for medical decisions, "
+        "and end with a brief non-medical-advice disclaimer."
     )
+    user_content = query[:500]
+    if context_note:
+        user_content = f"User question: {query[:400]}\nVerified MediMind reference note: {context_note[:400]}"
+
+    if openai_key:
+        try:
+            model = os.environ.get('OPENAI_MODEL', 'gpt-4o-mini').strip() or 'gpt-4o-mini'
+            resp = requests.post(
+                "https://api.openai.com/v1/chat/completions",
+                headers={"Authorization": f"Bearer {openai_key}"},
+                json={
+                    "model": model,
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_content},
+                    ],
+                    "temperature": 0.3,
+                    "max_tokens": 260,
+                },
+                timeout=10,
+            )
+            resp.raise_for_status()
+            choices = resp.json().get("choices") or []
+            text = ((choices[0].get("message") or {}).get("content") or "").strip() if choices else ""
+            if text:
+                return text
+        except Exception as e:
+            logger.warning("Optional OpenAI LLM call failed, falling back to rules: %s", e)
+
     if gemini_key:
         try:
             model = os.environ.get('GEMINI_MODEL', 'gemini-2.0-flash').strip() or 'gemini-2.0-flash'
@@ -1777,8 +1812,8 @@ def _call_optional_llm(query):
                 params={"key": gemini_key},
                 json={
                     "systemInstruction": {"parts": [{"text": system_prompt}]},
-                    "contents": [{"role": "user", "parts": [{"text": query[:500]}]}],
-                    "generationConfig": {"temperature": 0.3, "maxOutputTokens": 240},
+                    "contents": [{"role": "user", "parts": [{"text": user_content}]}],
+                    "generationConfig": {"temperature": 0.3, "maxOutputTokens": 260},
                 },
                 timeout=10,
             )
@@ -1790,30 +1825,6 @@ def _call_optional_llm(query):
                 return text
         except Exception as e:
             logger.warning("Optional Gemini LLM call failed, falling back to rules: %s", e)
-    if openai_key:
-        try:
-            model = os.environ.get('OPENAI_MODEL', 'gpt-4o-mini').strip() or 'gpt-4o-mini'
-            resp = requests.post(
-                "https://api.openai.com/v1/chat/completions",
-                headers={"Authorization": f"Bearer {openai_key}"},
-                json={
-                    "model": model,
-                    "messages": [
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": query[:500]},
-                    ],
-                    "temperature": 0.3,
-                    "max_tokens": 240,
-                },
-                timeout=10,
-            )
-            resp.raise_for_status()
-            choices = resp.json().get("choices") or []
-            text = ((choices[0].get("message") or {}).get("content") or "").strip() if choices else ""
-            if text:
-                return text
-        except Exception as e:
-            logger.warning("Optional OpenAI LLM call failed, falling back to rules: %s", e)
     return None
 
 
@@ -1832,7 +1843,8 @@ def ai_assistant():
 
     data = request.get_json(silent=True) or {}
     # Privacy: never forward any user health-profile fields even if supplied
-    query = (data.get('query') or '').lower().strip()
+    raw_query = (data.get('query') or '').strip()
+    query = raw_query.lower()
 
     response = {
         "success": True,
@@ -2039,12 +2051,29 @@ def ai_assistant():
         response['suggestions'] = ['Open Find Nearby', 'Check medicine info']
 
     else:
-        llm_answer = _call_optional_llm(query)
+        llm_answer = _call_optional_llm(raw_query)
+        already_called_llm = True
         if llm_answer:
             response['response'] = llm_answer
         else:
             response['response'] = "I couldn't match that to a specific medicine or topic I know. Try a medicine name (e.g. \"Dolo 650\" or \"side effects of Ibuprofen\"), a symptom like fever, headache, or trouble sleeping, or ask about diet, reminders, or interactions."
         response['suggestions'] = ['What is Dolo 650?', 'Trouble sleeping', 'Fever guidance', 'Diet for acidity']
+
+    # If OpenAI/Gemini is configured and this wasn't an emergency, verified DB medicine lookup,
+    # or greeting, optionally enrich symptom/wellness responses with natural conversational guidance
+    # grounded in the verified rule-based context (falls back to rule text on any error/timeout).
+    if (
+        not locals().get('already_called_llm')
+        and not _GREETING_RE.match(query)
+        and not _EMERGENCY_SYMPTOMS_RE.search(query)
+        and not wants_pair
+        and not meds_in_query
+        and response['response']
+        and (os.environ.get('OPENAI_API_KEY') or os.environ.get('GEMINI_API_KEY'))
+    ):
+        llm_refined = _call_optional_llm(raw_query, context_note=response['response'])
+        if llm_refined:
+            response['response'] = llm_refined
 
     return jsonify(response)
 
